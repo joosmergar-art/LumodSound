@@ -1,0 +1,49 @@
+name: Compilar APK
+
+# Compila la app en GitHub y deja el APK para descargar:
+#   Actions -> (la ejecución) -> Artifacts -> LumodSound-debug
+# Se ejecuta en cada push, en cada pull request y a mano desde la pestaña Actions ("Run workflow").
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+
+      # El proyecto no trae gradlew: se usa Gradle 8.9 (el que pide el plugin de Android 8.7)
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar (debug)
+        run: gradle assembleDebug --stacktrace
+
+      - name: Guardar el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumodSound-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30

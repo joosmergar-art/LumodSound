@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Tarjetas de letra: se guardan en cacheDir/shared/ y se comparten por FileProvider -->
+    <cache-path name="shared" path="shared/" />
+</paths>
