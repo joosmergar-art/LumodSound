@@ -75,7 +75,11 @@ class ChunkedDataSource(
         }
         val max = minOf(length.toLong(), chunkEnd - position).toInt()
         val n = upstream.read(buffer, offset, max)
-        if (n == C.RESULT_END_OF_INPUT) return C.RESULT_END_OF_INPUT
+        if (n == C.RESULT_END_OF_INPUT) {
+            // Cortado a mitad: sin este error la canción quedaría marcada como completa estando incompleta
+            if (limit != Long.MAX_VALUE) throw java.io.IOException("La descarga se cortó")
+            return C.RESULT_END_OF_INPUT
+        }
         position += n
         return n
     }

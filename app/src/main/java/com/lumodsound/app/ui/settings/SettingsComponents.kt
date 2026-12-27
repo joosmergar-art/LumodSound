@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.settings
 
+import com.lumodsound.app.data.AudioCache
 import com.lumodsound.app.ui.theme.ThemeMode
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -488,6 +489,61 @@ fun ThemeSegmented(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier:
                 ) {
                     Text(
                         mode.label,
+                        fontSize = 14.sp,
+                        fontWeight = if (mode == selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Selector del tamaño de la caché: 100 MB / 1 GB / Ilimitado. */
+@Composable
+fun CacheSizeSegmented(selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    val extras = LocalLumodSoundExtras.current
+    val modes = AudioCache.SIZE_OPTIONS_MB
+    val index = modes.indexOf(selected).coerceAtLeast(0)
+    val slide by animateFloatAsState(index.toFloat(), spring(0.8f, Spring.StiffnessMediumLow), label = "cacheSlide")
+    val shape = RoundedCornerShape(10.dp)
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            .padding(2.dp)
+    ) {
+        val segment = maxWidth / modes.size
+        Box(
+            Modifier
+                .offset(x = segment * slide)
+                .width(segment)
+                .fillMaxHeight()
+                .shadow(2.dp, RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(extras.segmentSelected)
+        )
+        Row(Modifier.fillMaxSize()) {
+            modes.forEach { mode ->
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            role = Role.RadioButton
+                        ) { onSelect(mode) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        when (mode) {
+                            AudioCache.UNLIMITED -> "Ilimitado"
+                            1024 -> "1 GB"
+                            else -> "$mode MB"
+                        },
                         fontSize = 14.sp,
                         fontWeight = if (mode == selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface

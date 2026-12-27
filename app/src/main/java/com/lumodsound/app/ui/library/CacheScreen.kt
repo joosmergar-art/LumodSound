@@ -60,7 +60,7 @@ import java.util.Locale
 /** Una canción de la caché con sus datos. */
 private class CachedRow(val track: Track, val entry: AudioCache.Entry)
 
-/** Biblioteca → Caché: las canciones que están enteras en la caché de audio (suenan sin internet). */
+/** Biblioteca → Caché: las canciones guardadas en la caché de audio, enteras o no. Se completan al escucharlas enteras. */
 @Composable
 fun CacheScreen(
     currentId: String?,
@@ -74,12 +74,12 @@ fun CacheScreen(
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
 
-    // Se vuelve a leer cada par de segundos: una canción aparece en cuanto termina de entrar en la caché
+    // Se vuelve a leer cada par de segundos: la canción que suena va creciendo en la caché
     val rows by produceState<List<CachedRow>?>(null, refresh) {
         while (true) {
             value = withContext(Dispatchers.IO) {
                 runCatching {
-                    AudioCache.entries(context).filter { it.complete }.map { e ->
+                    AudioCache.entries(context).map { e ->
                         CachedRow(CachedTracks.get(context, e.key) ?: CachedTracks.placeholder(e.key), e)
                     }
                 }.getOrDefault(emptyList())
@@ -134,7 +134,7 @@ fun CacheScreen(
 
                 list.isEmpty() -> item(key = "empty") {
                     Text(
-                        "Todavía no hay canciones en la caché. Las que escuches completas aparecerán aquí.",
+                        "Todavía no hay canciones en la caché. Las que escuches aparecerán aquí.",
                         fontSize = 15.sp,
                         lineHeight = 20.sp,
                         color = gray,

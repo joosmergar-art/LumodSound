@@ -28,6 +28,7 @@ import com.lumodsound.app.data.SpotifyStore
 import com.lumodsound.app.data.AudioCache
 import com.lumodsound.app.data.CachedTracks
 import com.lumodsound.app.data.Downloads
+import com.lumodsound.app.data.DataSaver
 import com.lumodsound.app.data.HomeSection
 import com.lumodsound.app.data.LibraryStore
 import com.lumodsound.app.data.LyricsRepository
@@ -545,7 +546,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     fun loadCanvas(track: Track) {
         val ctx = getApplication<Application>()
         val sp = spotifyStore.settings.value
-        val enabled = sp.connected && sp.canvas
+        val enabled = sp.connected && sp.canvas && !DataSaver.enabled
         val key = "${track.id}|$enabled"
         if (key == canvasKey) return
         canvasKey = key
@@ -1127,6 +1128,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun schedulePrefetch() {
         prefetchJob?.cancel()
+        if (DataSaver.enabled) return
         val current = _current.value ?: return
         val next = peekNext() ?: return
         if (next.isLocal || next.id == current.id || next.id in prefetched) return
@@ -1141,7 +1143,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                 val nearEnd = duration != null && duration - position <= FORCE_BEFORE_END_MS
                 if (position >= MIN_LISTEN_MS && (cushion || nearEnd)) break
             }
-            if (_current.value?.id != current.id || !prefetched.add(next.id)) return@launch
+            if (DataSaver.enabled || _current.value?.id != current.id || !prefetched.add(next.id)) return@launch
             runCatching { MusicRepository.prefetchAudio(getApplication(), next) }
                 .onFailure { prefetched.remove(next.id) } // se reintenta en el próximo evento
         }

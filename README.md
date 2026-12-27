@@ -37,5 +37,6 @@ El archivo `.github/workflows/build.yml` compila el APK en GitHub (Java 17, Andr
 3. Cuando termine, abre la ejecución y descarga el APK en **Artifacts → LumodSound-debug**.
 
 ## Caché y descargas
-- Lo que escuchas se guarda en la caché (hasta 512 MB). **Biblioteca → Caché** muestra las canciones que están completas.
+- Lo que escuchas se guarda en la caché (100 MB, 1 GB o ilimitada, a elegir en Configuración). **Biblioteca → Caché** muestra todas, también las que aún no están completas.
+- **Ahorro de datos** (Configuración): audio de menor calidad, sin precarga ni Canvas y videos a 360p.
 - **Descargar** (menú de una canción) la guarda de forma permanente en **Biblioteca → Descargas**; no se borra al limpiar las cachés.

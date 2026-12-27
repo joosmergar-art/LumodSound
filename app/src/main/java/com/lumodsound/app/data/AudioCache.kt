@@ -1,14 +1,18 @@
 package com.lumodsound.app.data
 
 import android.content.Context
+import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.ContentMetadata
-import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
+import androidx.media3.datasource.cache.Cache
+import androidx.media3.datasource.cache.CacheEvictor
+import androidx.media3.datasource.cache.CacheSpan
 import androidx.media3.datasource.cache.SimpleCache
 import java.io.File
+import java.util.TreeSet
 
 /**
  * Caché de audio en disco: guarda lo que escuchas y el inicio de la siguiente canción, así al saltar o volver a
@@ -18,7 +22,31 @@ import java.io.File
 @androidx.annotation.OptIn(UnstableApi::class)
 object AudioCache {
 
-    private const val MAX_BYTES = 512L * 1024 * 1024
+    const val UNLIMITED = -1
+    private const val DEFAULT_MB = 1024
+
+    /** Tamaños que se pueden elegir en Configuración, en MB. */
+    val SIZE_OPTIONS_MB = listOf(100, 1024, UNLIMITED)
+
+    private var evictor: ResizableLruEvictor? = null
+
+    private fun settings(context: Context) =
+        context.applicationContext.getSharedPreferences("media_cache", Context.MODE_PRIVATE)
+
+    private fun bytesFor(mb: Int): Long = if (mb == UNLIMITED) Long.MAX_VALUE else mb * 1024L * 1024L
+
+    fun maxMb(context: Context): Int = settings(context).getInt("max_mb", DEFAULT_MB)
+
+    /** Cambia el límite al momento; si ahora es menor, borra lo más antiguo hasta entrar. Fuera del hilo principal. */
+    fun setMaxMb(context: Context, mb: Int) {
+        settings(context).edit().putInt("max_mb", mb).apply()
+        val c = get(context)
+        val e = synchronized(this) { evictor } ?: return
+        synchronized(c) {
+            e.maxBytes = bytesFor(mb)
+            e.trim(c)
+        }
+    }
 
     private var cache: SimpleCache? = null
     private var dbProvider: StandaloneDatabaseProvider? = null
@@ -31,11 +59,8 @@ object AudioCache {
     @Synchronized
     fun get(context: Context): SimpleCache = cache ?: run {
         val app = context.applicationContext
-        SimpleCache(
-            File(app.filesDir, "media_cache"),
-            LeastRecentlyUsedCacheEvictor(MAX_BYTES),
-            databaseProvider(app)
-        ).also { cache = it }
+        val lru = ResizableLruEvictor(bytesFor(maxMb(app))).also { evictor = it }
+        SimpleCache(File(app.filesDir, "media_cache"), lru, databaseProvider(app)).also { cache = it }
     }
 
     /** Archivo del teléfono (content:// o file://): se lee directo, sin copiarlo a la caché de audio. */
@@ -110,7 +135,10 @@ object AudioCache {
                 // un archivo en uso: se queda y el límite lo recogerá más adelante
             }
         }
-        formats(context).edit().clear().apply()
+        // El formato de las descargas se conserva: mezclar dos formatos dañaría el audio
+        val edit = formats(context).edit()
+        formats(context).all.keys.filterNot { isInDownloads(context, it) }.forEach { edit.remove(it) }
+        edit.apply()
         CachedTracks.clear(context)
     }
 
@@ -157,8 +185,11 @@ object AudioCache {
         } catch (e: Exception) {
             // en uso: el límite de espacio la recogerá más adelante
         }
-        formats(context).edit().remove(key).apply()
+        if (!isInDownloads(context, key)) formats(context).edit().remove(key).apply()
     }
+
+    private fun isInDownloads(context: Context, key: String): Boolean =
+        Downloads.cache(context).getCachedSpans(key).isNotEmpty()
 
     /** Dirección de relleno para reproducir una canción ya completa en caché: no se abre nunca, todo sale del disco. */
     fun offlineUri(key: String): String =
@@ -185,5 +216,50 @@ object AudioCache {
             }
         }
         if (old != itag) p.edit().putInt(key, itag).apply()
+    }
+}
+
+/** Borra primero lo menos usado, como LeastRecentlyUsedCacheEvictor de media3, pero con un límite que se puede cambiar. */
+@androidx.annotation.OptIn(UnstableApi::class)
+private class ResizableLruEvictor(@Volatile var maxBytes: Long) : CacheEvictor {
+
+    private val spans = TreeSet<CacheSpan>(
+        Comparator { a, b ->
+            if (a.lastTouchTimestamp == b.lastTouchTimestamp) a.compareTo(b)
+            else a.lastTouchTimestamp.compareTo(b.lastTouchTimestamp)
+        }
+    )
+    private var currentSize = 0L
+
+    override fun requiresCacheSpanTouches() = true
+
+    override fun onCacheInitialized() {}
+
+    override fun onStartFile(cache: Cache, key: String, position: Long, length: Long) {
+        if (length != C.LENGTH_UNSET.toLong()) evict(cache, length)
+    }
+
+    override fun onSpanAdded(cache: Cache, span: CacheSpan) {
+        spans.add(span)
+        currentSize += span.length
+        evict(cache, 0)
+    }
+
+    override fun onSpanRemoved(cache: Cache, span: CacheSpan) {
+        spans.remove(span)
+        currentSize -= span.length
+    }
+
+    override fun onSpanTouched(cache: Cache, oldSpan: CacheSpan, newSpan: CacheSpan) {
+        onSpanRemoved(cache, oldSpan)
+        onSpanAdded(cache, newSpan)
+    }
+
+    fun trim(cache: Cache) = evict(cache, 0)
+
+    private fun evict(cache: Cache, requiredSpace: Long) {
+        while (currentSize + requiredSpace > maxBytes && spans.isNotEmpty()) {
+            cache.removeSpan(spans.first())
+        }
     }
 }

@@ -237,7 +237,7 @@ fun AppRoot(vm: MusicViewModel) {
     BackHandler(enabled = lyricsSettingsOpen && !expanded) { lyricsSettingsOpen = false }
 
     // Letras y Canvas se piden al abrir el reproductor y al cambiar de canción, o cuando cambia la sesión de Spotify
-    LaunchedEffect(current?.id, showPlayer, spotifySettings.connected, spotifySettings.canvas) {
+    LaunchedEffect(current?.id, showPlayer, spotifySettings.connected, spotifySettings.canvas, com.lumodsound.app.data.DataSaver.enabled) {
         val t = current
         if (showPlayer && t != null) vm.loadCanvas(t)
     }

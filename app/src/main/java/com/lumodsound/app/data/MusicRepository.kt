@@ -479,6 +479,8 @@ object MusicRepository {
     private const val RESOLVE_TTL_MS = 5 * 60 * 60 * 1000L // las URLs de YouTube duran unas 6 horas
     private const val PREFETCH_BYTES = 1_000_000L // ~1 MB: casi un minuto de audio
 
+    fun forgetResolvedAudio() = resolved.clear()
+
     /** Obtiene la URL directa del mejor audio; si ya se resolvió hace poco (por la precarga) responde al instante. */
     suspend fun resolveAudio(context: Context, track: Track): ResolvedAudio = withContext(Dispatchers.IO) {
         CachedTracks.remember(context, track)
@@ -490,7 +492,12 @@ object MusicRepository {
         // Si ya hay bytes guardados con un formato (itag), se sigue con ese mismo: cambiar de formato obligaba a tirar
         // lo descargado y volver a bajar la canción entera
         val stored = AudioCache.formatOf(context, track.id)
+        val light = if (DataSaver.enabled) {
+            streams.filter { it.averageBitrate > 0 }
+                .minByOrNull { kotlin.math.abs(it.averageBitrate - DataSaver.TARGET_KBPS) }
+        } else null
         val best = streams.firstOrNull { it.itag == stored }
+            ?: light
             ?: streams
                 .filter { it.format == MediaFormat.M4A }
                 .maxByOrNull { it.averageBitrate }
@@ -523,18 +530,20 @@ object MusicRepository {
             ?: error("Sin vídeo oficial")
 
         val info = StreamInfo.getInfo(service, "https://www.youtube.com/watch?v=$official")
-        val muxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly }.maxByOrNull { it.height }
+        val maxHeight = if (DataSaver.enabled) 360 else 1080
+        val muxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly && it.height <= maxHeight }
+            .maxByOrNull { it.height }
         val audios = info.audioStreams.filter { it.isUrl }
         val audio = audios.filter { it.format == MediaFormat.M4A }.maxByOrNull { it.averageBitrate }
             ?: audios.maxByOrNull { it.averageBitrate }
         val videoOnly = info.videoOnlyStreams
-            .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && it.height <= 1080 }
+            .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && it.height <= maxHeight }
             .maxByOrNull { it.height }
 
         if (forCanvas) {
             // Canvas: va sin sonido, así que solo la pista de vídeo y como mucho 720p (menos datos y batería)
             val light = info.videoOnlyStreams
-                .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && it.height <= 720 }
+                .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && it.height <= minOf(maxHeight, 720) }
                 .maxByOrNull { it.height }
             // Fondo desenfocado: la pista más cercana a 240p (entre 144p y 360p), de muy pocos datos
             val low = info.videoOnlyStreams
@@ -542,7 +551,7 @@ object MusicRepository {
                 .minByOrNull { kotlin.math.abs(it.height - 240) }
                 ?.content
             if (light != null) return@withContext ResolvedVideo(light.content, null, light.height, info.name, low)
-            val lightMuxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly && it.height <= 720 }.maxByOrNull { it.height }
+            val lightMuxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly && it.height <= minOf(maxHeight, 720) }.maxByOrNull { it.height }
                 ?: muxed
             if (lightMuxed != null) return@withContext ResolvedVideo(lightMuxed.content, null, lightMuxed.height, info.name, low)
             error("Sin pistas de vídeo")

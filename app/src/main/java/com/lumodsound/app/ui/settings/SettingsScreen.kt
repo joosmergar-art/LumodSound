@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.DataSaverOn
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
@@ -105,6 +106,7 @@ fun SettingsScreen(
     val canvasBytes by produceState(0L, refresh) {
         value = withContext(Dispatchers.IO) { runCatching { CanvasCache.usedBytes(context) }.getOrDefault(0L) }
     }
+    var cacheMb by remember { mutableIntStateOf(AudioCache.maxMb(context)) }
     var confirmClear by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
 
@@ -195,6 +197,17 @@ fun SettingsScreen(
         }
         SettingsFootnote("Al terminar la cola sigue sonando música parecida.")
 
+        SettingsGroup(title = "Datos móviles", delayMs = 135) {
+            SettingsToggleRow(
+                icon = Icons.Rounded.DataSaverOn,
+                tint = Color(0xFF34C759),
+                title = "Ahorro de datos",
+                checked = com.lumodsound.app.data.DataSaver.enabled,
+                onChange = { com.lumodsound.app.data.DataSaver.set(context, it) }
+            )
+        }
+        SettingsFootnote("Audio de menor calidad (también al descargar), sin precargar la siguiente canción, sin Canvas y videos a 360p.")
+
         SettingsGroup(title = "Reproductor", delayMs = 150) {
             SettingsToggleRow(
                 icon = Icons.Rounded.Image,
@@ -227,6 +240,18 @@ fun SettingsScreen(
                 value = formatBytes(audioBytes)
             )
             GroupDivider()
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text("Tamaño de la caché", fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.height(12.dp))
+                CacheSizeSegmented(selected = cacheMb) { mb ->
+                    cacheMb = mb
+                    scope.launch {
+                        withContext(Dispatchers.IO) { runCatching { AudioCache.setMaxMb(context, mb) } }
+                        refresh++
+                    }
+                }
+            }
+            GroupDivider()
             SettingsRow(
                 icon = Icons.Rounded.Videocam,
                 tint = Color(0xFFBF5AF2),
@@ -242,6 +267,8 @@ fun SettingsScreen(
                 onClick = { confirmClear = true }
             )
         }
+
+        SettingsFootnote("Al llegar al límite se borran las canciones más antiguas de la caché. Las descargas no cuentan.")
 
         SettingsGroup(title = "Acerca de", delayMs = 240) {
             SettingsRow(

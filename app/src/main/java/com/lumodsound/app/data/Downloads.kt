@@ -63,7 +63,8 @@ object Downloads {
         manager?.let { return it }
         val app = context.applicationContext
 
-        // Lo que ya está en la caché de reproducción se reutiliza; el resto se baja por tramos (ver ChunkedDataSource)
+        // Lo que ya está en la caché de reproducción se reutiliza; el resto se baja en bloques de 1 MB, porque YouTube
+        // frena las peticiones largas (ver ChunkedDataSource)
         val upstream = ResolvingDataSource.Factory(
             CacheDataSource.Factory()
                 .setCache(AudioCache.get(app))
@@ -72,9 +73,9 @@ object Downloads {
                     DataSource.Factory {
                         ChunkedDataSource(
                             DefaultHttpDataSource.Factory()
-                                .setUserAgent(USER_AGENT)
                                 .setAllowCrossProtocolRedirects(true)
-                                .createDataSource()
+                                .createDataSource(),
+                            chunkSize = 1L * 1024 * 1024
                         )
                     }
                 ),

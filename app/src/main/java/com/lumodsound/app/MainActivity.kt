@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.DisposableEffect
+import com.lumodsound.app.data.DataSaver
 import com.lumodsound.app.ui.AppRoot
 import com.lumodsound.app.ui.theme.LumodSoundTheme
 import com.lumodsound.app.ui.theme.ThemeState
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ThemeState.init(applicationContext)
+        DataSaver.init(applicationContext)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
