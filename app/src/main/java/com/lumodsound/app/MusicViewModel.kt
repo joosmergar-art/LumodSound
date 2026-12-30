@@ -607,6 +607,33 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     /** Id de la canción que suena desde la copia completa en disco (si falla, se vuelve a pedir por internet). */
     private var offlineId: String? = null
 
+    /** Canciones seguidas que han fallado: evita recorrer toda la cola cuando no hay internet. */
+    private var failures = 0
+
+    // Mantiene la CPU despierta mientras se busca la siguiente canción (ahí el reproductor aún no suena)
+    private val loadLock = (app.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager)
+        .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "lumodsound:carga")
+        .apply { setReferenceCounted(false) }
+
+    private fun setLoading(on: Boolean) {
+        PlaybackBridge.loading = on
+        if (on) loadLock.acquire(60_000L) else if (loadLock.isHeld) loadLock.release()
+    }
+
+    private fun skipAfterError(message: String) {
+        failures++
+        val hasNext = index + 1 < queue.size ||
+            (_repeat.value == RepeatMode.ALL && queue.size > 1) ||
+            (_autoplay.value && _autoplayTracks.value.isNotEmpty())
+        if (failures <= 5 && hasNext) {
+            advance(auto = false)
+        } else {
+            setLoading(false)
+            _buffering.value = false
+            _error.value = message
+        }
+    }
+
     private val player: ExoPlayer = ExoPlayer.Builder(app)
         // Todo lo que suena pasa por una caché de disco (ver AudioCache): al volver a una canción o saltar a la
         // siguiente ya precargada el audio arranca al instante
@@ -665,6 +692,8 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             override fun onPlaybackStateChanged(state: Int) {
                 _buffering.value = state == Player.STATE_BUFFERING
                 if (state == Player.STATE_READY) {
+                    failures = 0
+                    setLoading(false)
                     _durationMs.value = player.duration.coerceAtLeast(0L)
                     schedulePrefetch()
                 }
@@ -681,8 +710,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                     loadJob = viewModelScope.launch { playOnline(cur) }
                     return
                 }
-                _buffering.value = false
-                _error.value = "No se pudo reproducir esta canción"
+                skipAfterError("No se pudo reproducir esta canción")
             }
         })
 
@@ -1067,6 +1095,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         _buffering.value = true
         loadJob?.cancel()
         prefetchJob?.cancel()
+        setLoading(true)
         // Portadas de esta canción y de las vecinas ya en caché: abrir el reproductor no deja la pantalla vacía
         val app = getApplication<Application>()
         prefetchArtwork(app, track)
@@ -1113,8 +1142,8 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                 player.play()
             }
             .onFailure {
-                _buffering.value = false
-                _error.value = "No se pudo cargar la canción"
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                skipAfterError("No se pudo cargar la canción")
             }
     }
 

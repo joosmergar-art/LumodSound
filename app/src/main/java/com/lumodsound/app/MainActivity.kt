@@ -11,7 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.compose.runtime.DisposableEffect
 import com.lumodsound.app.data.DataSaver
 import com.lumodsound.app.ui.AppRoot
@@ -21,7 +21,12 @@ import com.lumodsound.app.ui.theme.isAppDark
 
 class MainActivity : ComponentActivity() {
 
-    private val vm: MusicViewModel by viewModels()
+    private val vm: MusicViewModel by lazy {
+        ViewModelProvider(
+            application as LumodApp,
+            ViewModelProvider.AndroidViewModelFactory.getInstance(application)
+        )[MusicViewModel::class.java]
+    }
 
     // Sin este permiso (Android 13+) la notificación de reproducción no aparece
     private val notificationPermission =

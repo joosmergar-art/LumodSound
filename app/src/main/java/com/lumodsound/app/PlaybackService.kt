@@ -9,6 +9,8 @@ import androidx.media3.session.MediaSessionService
 /** La sesión de reproducción la crea el ViewModel (dueño del reproductor); el servicio solo la publica. */
 object PlaybackBridge {
     @Volatile var session: MediaSession? = null
+    /** true mientras se busca la siguiente canción: el servicio no debe salir del primer plano. */
+    @Volatile var loading = false
 }
 
 /**
@@ -24,11 +26,12 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = PlaybackBridge.session
 
-    /** Si se cierra la app desde recientes y no está sonando nada, el servicio se apaga. */
-    override fun onTaskRemoved(rootIntent: Intent?) {
-        val p = PlaybackBridge.session?.player
-        if (p == null || !p.playWhenReady) stopSelf()
+    override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+        super.onUpdateNotification(session, startInForegroundRequired || PlaybackBridge.loading)
     }
+
+    /** Quitar la app de recientes no detiene nada: el reproductor vive con el proceso, no con la pantalla. */
+    override fun onTaskRemoved(rootIntent: Intent?) = Unit
 }
 
 /**
