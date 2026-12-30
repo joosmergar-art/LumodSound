@@ -264,6 +264,8 @@ fun NowPlayingScreen(
     var lyricsSelecting by remember { mutableStateOf(false) }
     var translateTo by remember { mutableStateOf(com.lumodsound.app.data.LyricsTranslator.savedLanguage(context)) }
     var languageSheet by remember { mutableStateOf(false) }
+    val translationAbove by com.lumodsound.app.data.LyricsTranslator.aboveTitle(context)
+    val previewLanguage = if (translationAbove) translateTo else null
     // Cola y letra comparten el mismo hueco: la portada se encoge a la cabecera y el título de abajo se esconde
     val panelOpen = showQueue || showLyrics
     var bottomHeightPx by remember { mutableIntStateOf(0) }
@@ -620,7 +622,8 @@ fun NowPlayingScreen(
                             lyrics = lyrics,
                             positionMs = positionMs,
                             isPlaying = isPlaying,
-                            modifier = Modifier.fillMaxWidth().height(22.dp)
+                            modifier = Modifier.fillMaxWidth().height(22.dp),
+                            translateTo = previewLanguage
                         )
                         Spacer(Modifier.height(4.dp))
                         Row(
@@ -861,7 +864,8 @@ fun NowPlayingScreen(
                     isPlaying = isPlaying,
                     modifier = Modifier.fillMaxWidth().height(26.dp),
                     fontSize = 17.sp,
-                    lineHeight = 22.sp
+                    lineHeight = 22.sp,
+                    translateTo = previewLanguage
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(

@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumodsound.app.data.LyricsSource
 import com.lumodsound.app.data.LyricsSourceStore
+import com.lumodsound.app.data.LyricsTranslator
+import androidx.compose.material.icons.rounded.Translate
 import com.lumodsound.app.data.SpotifyStore
 import com.lumodsound.app.ui.theme.AccentRed
 
@@ -100,6 +102,19 @@ fun LyricsSettingsScreen(
                 title = "Priorizar letra por sílabas",
                 checked = s.prioritizeSyllable,
                 onChange = store::setPrioritizeSyllable
+            )
+        }
+
+        SettingsGroup(
+            footer = "Con un idioma de traducción elegido, la línea sobre el título muestra la traducción en vez del original.",
+            delayMs = 100
+        ) {
+            SettingsToggleRow(
+                icon = Icons.Rounded.Translate,
+                tint = AccentRed,
+                title = "Traducción sobre el título",
+                checked = LyricsTranslator.aboveTitle(context).value,
+                onChange = { LyricsTranslator.setAboveTitle(context, it) }
             )
         }
 

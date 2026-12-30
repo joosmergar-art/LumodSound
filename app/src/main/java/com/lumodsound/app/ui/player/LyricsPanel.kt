@@ -62,6 +62,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -96,6 +97,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumodsound.app.data.LyricLine
 import com.lumodsound.app.data.LyricsTranslator
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material.icons.rounded.Translate
 import com.lumodsound.app.data.LyricWord
 import com.lumodsound.app.data.LyricsState
@@ -108,6 +114,8 @@ private val Muted = Color.White.copy(alpha = 0.65f)
 private val LyricFamily = FontFamily(Font(R.font.inter_display_bold, FontWeight.Bold))
 private val LyricSmallFamily = FontFamily(Font(R.font.inter_bold, FontWeight.Bold))
 private val LyricTracking = (-0.5).sp
+// Sombra suave para que la línea sobre el título no se funda con las portadas claras
+private val PreviewStyle = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1f), 8f))
 
 // Curvas suaves: arranque rápido y frenada larga
 private val SoftScroll = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -150,17 +158,15 @@ fun LyricsPanel(
         }
     }
     var translation by remember(source, translateTo) { mutableStateOf<List<String>?>(null) }
-    var translationStatus by remember(source, translateTo) { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     LaunchedEffect(source, translateTo) {
         if (translateTo == null || source.isEmpty()) return@LaunchedEffect
-        translationStatus = "Traduciendo…"
         try {
             translation = LyricsTranslator.translate(source, translateTo)
-            translationStatus = if (translation == null) "La letra ya está en ese idioma" else null
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            translationStatus = "No se pudo traducir: ${e.message ?: "revisa tu conexión"}"
+            Toast.makeText(context, "No se pudo traducir la letra", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -266,10 +272,6 @@ fun LyricsPanel(
                         )
                     }
                 }
-            }
-
-            translationStatus?.let {
-                Text(it, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp))
             }
 
             when (lyrics) {
@@ -624,6 +626,22 @@ private fun sungFraction(words: List<LyricWord>, pos: Long): Float {
     return done / total
 }
 
+/** La traducción en lugar del original, repartida entre los tiempos de sus sílabas para que avance igual. */
+private fun retime(line: LyricLine, translated: String): LyricLine {
+    val total = line.words.sumOf { it.text.length }
+    if (total == 0) return LyricLine(line.timeMs, translated)
+    var sung = 0
+    var from = 0
+    val words = line.words.mapNotNull { w ->
+        sung += w.text.length
+        val to = (translated.length.toLong() * sung / total).toInt()
+        val part = translated.substring(from, to)
+        from = to
+        if (part.isEmpty()) null else LyricWord(w.beginMs, w.endMs, part)
+    }
+    return LyricLine(line.timeMs, translated, words)
+}
+
 private class Head(val line: Int, val x: Float, val frac: Float)
 
 /** Dónde empieza y acaba cada sílaba dentro del texto completo de la línea. */
@@ -715,7 +733,8 @@ private fun SyllableText(
         fontWeight = FontWeight.Bold,
         fontFamily = fontFamily,
         letterSpacing = letterSpacing,
-        color = Color.White.copy(alpha = 0.40f),
+        color = Color.White.copy(alpha = if (singleLine) 0.80f else 0.40f),
+        style = if (singleLine) PreviewStyle else TextStyle.Default,
         maxLines = if (singleLine) 1 else Int.MAX_VALUE,
         softWrap = !singleLine,
         onTextLayout = {
@@ -756,21 +775,35 @@ fun LyricPreviewLine(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 15.sp,
-    lineHeight: TextUnit = 19.sp
+    lineHeight: TextUnit = 19.sp,
+    translateTo: String? = null
 ) {
     Box(modifier, contentAlignment = Alignment.BottomStart) {
         val lines = (lyrics as? LyricsState.Synced)?.lines ?: return@Box
+        val translated by produceState<List<String>?>(null, lines, translateTo) {
+            value = null
+            if (translateTo != null) {
+                value = try {
+                    LyricsTranslator.translate(lines.map { it.text }, translateTo)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null // se deja la letra original
+                }
+            }
+        }
         val smooth = rememberSmoothPosition(positionMs, isPlaying)
         val active by remember(lines) {
             derivedStateOf { lines.indexOfLast { it.timeMs <= smooth.value + 250 } }
         }
         val line = lines.getOrNull(active) ?: return@Box
+        val display = translated?.getOrNull(active)?.takeIf { it.isNotBlank() }?.let { retime(line, it) } ?: line
         AnimatedContent(
-            targetState = line,
+            targetState = display,
             transitionSpec = { fadeIn(tween(420, delayMillis = 60)) togetherWith fadeOut(tween(260)) },
             label = "lyricPreview"
         ) { shown ->
-            val next = lines.getOrNull(lines.indexOf(shown) + 1)?.timeMs
+            val next = lines.firstOrNull { it.timeMs > shown.timeMs }?.timeMs
             FollowingLine(shown, next, smooth, fontSize, lineHeight)
         }
     }
@@ -829,7 +862,8 @@ private fun FollowingLine(
                 lineHeight = lineHeight,
                 fontWeight = FontWeight.Bold,
                 fontFamily = LyricSmallFamily,
-                color = Color.White.copy(alpha = 0.9f),
+                color = Color.White,
+                style = PreviewStyle,
                 maxLines = 1,
                 softWrap = false,
                 onTextLayout = { layout = it },

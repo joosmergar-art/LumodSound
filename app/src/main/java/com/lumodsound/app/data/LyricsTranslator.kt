@@ -1,6 +1,8 @@
 package com.lumodsound.app.data
 
 import android.content.Context
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import com.google.mlkit.nl.languageid.LanguageIdentification
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
@@ -22,6 +24,17 @@ object LyricsTranslator {
     private fun prefs(c: Context) = c.getSharedPreferences("lyrics_translation", Context.MODE_PRIVATE)
     fun savedLanguage(c: Context): String? = prefs(c).getString("lang", null)
     fun saveLanguage(c: Context, code: String?) = prefs(c).edit().putString("lang", code).apply()
+
+    private var above: MutableState<Boolean>? = null
+
+    /** Opción "traducción sobre el título"; activada por defecto. Es estado de Compose para que se aplique al momento. */
+    fun aboveTitle(c: Context): MutableState<Boolean> =
+        above ?: mutableStateOf(prefs(c).getBoolean("above_title", true)).also { above = it }
+
+    fun setAboveTitle(c: Context, on: Boolean) {
+        aboveTitle(c).value = on
+        prefs(c).edit().putBoolean("above_title", on).apply()
+    }
 
     /** Devuelve una traducción por cada línea; null si la letra ya está en ese idioma. */
     suspend fun translate(lines: List<String>, target: String): List<String>? {
