@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 enum class LyricsSource(val label: String, val detail: String) {
     LRC_RED("LRC.red", "Letra por palabras (TTML) por ISRC"),
     LRCLIB("LRCLIB", "Letra sincronizada por líneas, base abierta"),
+    LASTWAVE("LastWave Lyrics", "Letra sincronizada por líneas o palabras"),
     BINI_LYRICS("BiniLyrics", "Letra por palabras o líneas por ISRC"),
     BETTER_LYRICS("BetterLyrics", "Letra por sílabas"),
     SPOTIFY("Spotify", "Solo con la sesión de Spotify iniciada"),

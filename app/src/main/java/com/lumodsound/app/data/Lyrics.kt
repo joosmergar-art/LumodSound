@@ -25,7 +25,7 @@ sealed interface LyricsState {
 }
 
 /** Cliente de https://lrclib.net (letras sincronizadas en formato LRC). */
-class LrcLibClient {
+class LrcLibClient(private val base: String = "https://lrclib.net/api") {
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -42,17 +42,17 @@ class LrcLibClient {
     private fun lookup(title: String, artist: String, durationSec: Long): LyricsState? {
         // 1) coincidencia exacta
         val exactUrl = buildString {
-            append("$BASE/get?track_name=${enc(title)}&artist_name=${enc(artist)}")
+            append("$base/get?track_name=${enc(title)}&artist_name=${enc(artist)}")
             if (durationSec > 0) append("&duration=$durationSec")
         }
         httpGet(exactUrl)?.let { body ->
             parseObject(body)?.toState()?.let { return it }
         }
         // 2) búsqueda por campos
-        searchBest("$BASE/search?track_name=${enc(title)}&artist_name=${enc(artist)}", durationSec)
+        searchBest("$base/search?track_name=${enc(title)}&artist_name=${enc(artist)}", durationSec)
             ?.let { return it }
         // 3) búsqueda libre
-        searchBest("$BASE/search?q=${enc("$title $artist")}", durationSec)
+        searchBest("$base/search?q=${enc("$title $artist")}", durationSec)
             ?.let { return it }
         return null
     }
@@ -121,7 +121,6 @@ class LrcLibClient {
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     private companion object {
-        const val BASE = "https://lrclib.net/api"
     }
 }
 

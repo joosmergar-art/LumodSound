@@ -22,6 +22,7 @@ object LyricsRepository {
 
     private val betterLyrics = BetterLyricsClient()
     private val lrclib = LrcLibClient()
+    private val lastWave = LrcLibClient("https://clashgram.org/api")
     private val memory = HashMap<String, LyricsState>()
 
     private class Outcome(val state: LyricsState?, val failed: Boolean)
@@ -107,6 +108,7 @@ object LyricsRepository {
         return when (source) {
             LyricsSource.LRC_RED -> io { LyricsProviders.lrcRed(title, artist, durationMs) }
             LyricsSource.LRCLIB -> lrclib.fetch(track.title, track.artist, track.durationSec)
+            LyricsSource.LASTWAVE -> lastWave.fetch(track.title, track.artist, track.durationSec)
             LyricsSource.BINI_LYRICS -> io { LyricsProviders.bini(title, artist, durationMs) }
             LyricsSource.BETTER_LYRICS -> {
                 // La caché de BetterLyrics usa título + artista + álbum + duración: sin álbum casi siempre da 401
