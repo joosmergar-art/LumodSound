@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.player
 
+import com.lumodsound.app.ui.components.blurBehindSheet
 import android.content.Context
 import android.database.ContentObserver
 import android.media.AudioManager
@@ -261,6 +262,8 @@ fun NowPlayingScreen(
     var showLyrics by remember { mutableStateOf(false) }
     // Eligiendo líneas para la tarjeta de letra: los botones no se esconden
     var lyricsSelecting by remember { mutableStateOf(false) }
+    var translateTo by remember { mutableStateOf(com.lumodsound.app.data.LyricsTranslator.savedLanguage(context)) }
+    var languageSheet by remember { mutableStateOf(false) }
     // Cola y letra comparten el mismo hueco: la portada se encoge a la cabecera y el título de abajo se esconde
     val panelOpen = showQueue || showLyrics
     var bottomHeightPx by remember { mutableIntStateOf(0) }
@@ -578,8 +581,11 @@ fun NowPlayingScreen(
                     onRetry = onRetryLyrics,
                     fullScreen = hideF,
                     onSelectingChange = { lyricsSelecting = it },
+                    translateTo = translateTo,
+                    onPickLanguage = { languageSheet = true },
                     modifier = Modifier
                         .fillMaxSize()
+                        .blurBehindSheet(languageSheet)
                         .statusBarsPadding()
                         .padding(top = 40.dp)
                         // Con los botones escondidos la letra ocupa hasta abajo
@@ -904,6 +910,17 @@ fun NowPlayingScreen(
                     .background(Color.White.copy(alpha = 0.38f))
             )
         }
+
+        LanguageSheet(
+            visible = languageSheet,
+            selected = translateTo,
+            onSelect = {
+                translateTo = it
+                com.lumodsound.app.data.LyricsTranslator.saveLanguage(context, it)
+                languageSheet = false
+            },
+            onDismiss = { languageSheet = false }
+        )
     }
 }
 

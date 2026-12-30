@@ -95,6 +95,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumodsound.app.data.LyricLine
+import com.lumodsound.app.data.LyricsTranslator
+import androidx.compose.material.icons.rounded.Translate
 import com.lumodsound.app.data.LyricWord
 import com.lumodsound.app.data.LyricsState
 import com.lumodsound.app.data.Track
@@ -135,8 +137,33 @@ fun LyricsPanel(
     fullScreen: Float = 0f,
     artistColor: Color = Color.White.copy(alpha = 0.65f),
     /** Avisa cuando se entra o se sale del modo "compartir letra" (el reproductor mantiene los botones visibles). */
-    onSelectingChange: (Boolean) -> Unit = {}
+    onSelectingChange: (Boolean) -> Unit = {},
+    /** Código del idioma de traducción; null = sin traducir. */
+    translateTo: String? = null,
+    onPickLanguage: () -> Unit = {}
 ) {
+    val source = remember(lyrics) {
+        when (lyrics) {
+            is LyricsState.Synced -> lyrics.lines.map { it.text }
+            is LyricsState.Plain -> lyrics.lines
+            else -> emptyList()
+        }
+    }
+    var translation by remember(source, translateTo) { mutableStateOf<List<String>?>(null) }
+    var translationStatus by remember(source, translateTo) { mutableStateOf<String?>(null) }
+    LaunchedEffect(source, translateTo) {
+        if (translateTo == null || source.isEmpty()) return@LaunchedEffect
+        translationStatus = "Traduciendo…"
+        try {
+            translation = LyricsTranslator.translate(source, translateTo)
+            translationStatus = if (translation == null) "La letra ya está en ese idioma" else null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            translationStatus = "No se pudo traducir: ${e.message ?: "revisa tu conexión"}"
+        }
+    }
+
     // Posición suave: el reproductor informa 4 veces por segundo; entre medias se interpola para que las sílabas
     // se iluminen de forma continua. Solo la lee la línea activa, así que el resto de la pantalla no se redibuja.
     val smooth = rememberSmoothPosition(positionMs, isPlaying)
@@ -217,6 +244,13 @@ fun LyricsPanel(
                     )
                 }
                 if (shareable) {
+                    IconButton(onClick = onPickLanguage) {
+                        Icon(
+                            Icons.Rounded.Translate,
+                            contentDescription = "Traducir letra",
+                            tint = if (translateTo != null) Color.White else Muted
+                        )
+                    }
                     IconButton(onClick = {
                         if (selecting) {
                             selecting = false
@@ -234,6 +268,10 @@ fun LyricsPanel(
                 }
             }
 
+            translationStatus?.let {
+                Text(it, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp))
+            }
+
             when (lyrics) {
                 LyricsState.Loading -> CenterBox {
                     CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp, color = Color.White)
@@ -241,12 +279,12 @@ fun LyricsPanel(
                 is LyricsState.Synced -> SyncedLyrics(
                     lyrics.lines, smooth, onSeek, fullScreen,
                     selecting = selecting, selected = selected,
-                    onToggle = toggleLine, onLongPress = startSelectionAt
+                    onToggle = toggleLine, onLongPress = startSelectionAt, translation = translation
                 )
                 is LyricsState.Plain -> PlainLyrics(
                     lyrics.lines, fullScreen,
                     selecting = selecting, selected = selected,
-                    onToggle = toggleLine, onLongPress = startSelectionAt
+                    onToggle = toggleLine, onLongPress = startSelectionAt, translation = translation
                 )
                 LyricsState.Instrumental -> CenterMessage("Instrumental ♪", null)
                 LyricsState.NotFound -> CenterMessage("No hay letra para esta canción", null)
@@ -401,7 +439,8 @@ private fun SyncedLyrics(
     selecting: Boolean,
     selected: List<Int>,
     onToggle: (Int) -> Unit,
-    onLongPress: (Int) -> Unit
+    onLongPress: (Int) -> Unit,
+    translation: List<String>?
 ) {
     // La posición cambia varias veces por segundo, pero la línea activa solo cada pocos segundos
     val active by remember(lines) {
@@ -526,10 +565,63 @@ private fun SyncedLyrics(
                             color = Color.White
                         )
                     }
+                    val translated = translation?.getOrNull(index)
+                    if (!translated.isNullOrBlank()) {
+                        TranslatedLine(
+                            translated, line, position,
+                            animate = !selecting && distance == 0
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+/**
+ * Traducción bajo cada línea. Si la letra viene por sílaba, se ilumina renglón a renglón al ritmo de lo cantado;
+ * si solo viene por línea, se enciende entera cuando suena su línea.
+ */
+@Composable
+private fun TranslatedLine(text: String, line: LyricLine, position: State<Long>, animate: Boolean) {
+    val bySyllable = animate && line.words.isNotEmpty()
+    var layout by remember(text) { mutableStateOf<TextLayoutResult?>(null) }
+    Text(
+        text,
+        fontSize = 22.sp,
+        lineHeight = 29.sp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = LyricFamily,
+        color = Color.White.copy(alpha = if (bySyllable) 0.35f else 0.7f),
+        onTextLayout = { layout = it },
+        modifier = Modifier.padding(top = 6.dp).drawWithContent {
+            drawContent()
+            val l = layout ?: return@drawWithContent
+            if (!bySyllable) return@drawWithContent
+            var left = sungFraction(line.words, position.value + 250L) *
+                (0 until l.lineCount).sumOf { (l.getLineRight(it) - l.getLineLeft(it)).toDouble() }.toFloat()
+            for (i in 0 until l.lineCount) {
+                if (left <= 0f) break
+                val width = l.getLineRight(i) - l.getLineLeft(i)
+                clipRect(0f, l.getLineTop(i), l.getLineLeft(i) + minOf(left, width), l.getLineBottom(i)) {
+                    drawText(l, color = Color.White.copy(alpha = 0.9f))
+                }
+                left -= width
+            }
+        }
+    )
+}
+
+/** 0..1: qué parte de la línea original ya se ha cantado, contando letras y sílabas. */
+private fun sungFraction(words: List<LyricWord>, pos: Long): Float {
+    val total = words.sumOf { it.text.length }
+    if (total == 0) return 0f
+    var done = 0f
+    for (w in words) {
+        val f = ((pos - w.beginMs).toFloat() / (w.endMs - w.beginMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
+        done += w.text.length * f
+    }
+    return done / total
 }
 
 private class Head(val line: Int, val x: Float, val frac: Float)
@@ -756,7 +848,8 @@ private fun PlainLyrics(
     selecting: Boolean,
     selected: List<Int>,
     onToggle: (Int) -> Unit,
-    onLongPress: (Int) -> Unit
+    onLongPress: (Int) -> Unit,
+    translation: List<String>?
 ) {
     val haptic = LocalHapticFeedback.current
     LazyColumn(
@@ -786,8 +879,9 @@ private fun PlainLyrics(
                 tween(200),
                 label = "plainSelectionBg"
             )
+            val translated = translation?.getOrNull(index)
             Text(
-                line,
+                if (translated.isNullOrBlank()) line else "$line\n$translated",
                 fontSize = 22.sp,
                 lineHeight = 29.sp,
                 fontWeight = FontWeight.Bold,
