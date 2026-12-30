@@ -1,7 +1,7 @@
 name: Compilar APK
 
 # Compila la app en GitHub y deja el APK para descargar:
-#   Actions -> (la ejecución) -> Artifacts -> LumodSound-debug
+#   Actions -> (la ejecución) -> Artifacts -> LumodSound-debug / LumodSound-release
 # Se ejecuta en cada push, en cada pull request y a mano desde la pestaña Actions ("Run workflow").
 on:
   push:
@@ -40,10 +40,40 @@ jobs:
       - name: Compilar (debug)
         run: gradle assembleDebug --stacktrace
 
-      - name: Guardar el APK
+      - name: Guardar el APK debug
         uses: actions/upload-artifact@v4
         with:
-          name: LumodSound-debug
+          name: LumodSound-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # Los pull requests no compilan release (los de forks no reciben los secretos)
+      - name: Preparar keystore
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Falta el secreto KEYSTORE_BASE64"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Compilar (release)
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
+
+      - name: Guardar el APK release
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumodSound-release-${{ github.run_number }}
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
