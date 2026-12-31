@@ -58,18 +58,25 @@ jobs:
           $log = "$env:RUNNER_TEMP\selftest.log"
           $p = Start-Process $exe -ArgumentList "--selftest", "`"$log`"" -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "Self-test timed out" }
-          if (Test-Path $log) { Get-Content $log }
+          # Shown as annotations so the result is visible on the run page
+          if (Test-Path $log) { Get-Content $log | ForEach-Object { Write-Host "::notice title=Self-test::$_" } }
           if (-not $p.HasExited -or $p.ExitCode -ne 0) { exit 1 }
 
       - name: Check that the window opens
         shell: pwsh
         run: |
-          $p = Start-Process "desktop\build\compose\binaries\main\app\LumodSound\LumodSound.exe" -PassThru
-          Start-Sleep 15
-          $p.Refresh()
-          Write-Host "Running: $(-not $p.HasExited)  Window title: '$($p.MainWindowTitle)'"
-          if ($p.HasExited -or $p.MainWindowTitle -notlike "LumodSound*") { exit 1 }
-          Stop-Process -Id $p.Id -Force
+          # The launcher starts a second process, and that one owns the window
+          Start-Process "desktop\build\compose\binaries\main\app\LumodSound\LumodSound.exe"
+          $title = $null
+          for ($i = 0; $i -lt 30 -and -not $title; $i++) {
+            Start-Sleep 2
+            $title = Get-Process LumodSound -ErrorAction SilentlyContinue |
+              Where-Object { $_.MainWindowTitle } | Select-Object -First 1 -ExpandProperty MainWindowTitle
+          }
+          $count = @(Get-Process LumodSound -ErrorAction SilentlyContinue).Count
+          Write-Host "::notice title=Window::processes=$count title='$title'"
+          Stop-Process -Name LumodSound -Force -ErrorAction SilentlyContinue
+          if ($title -notlike "LumodSound*") { exit 1 }
 
       - name: Portable zip
         shell: pwsh
