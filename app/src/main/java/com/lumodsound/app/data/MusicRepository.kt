@@ -1,5 +1,7 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.AppLanguage
+import com.lumodsound.app.tr
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.util.UnstableApi
@@ -21,7 +23,6 @@ import org.schabi.newpipe.extractor.search.SearchInfo
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -61,12 +62,21 @@ object MusicRepository {
 
     fun init() {
         if (!initialized.compareAndSet(false, true)) return
-        val locale = Locale.getDefault()
+        val locale = AppLanguage.locale
         val country = locale.country.ifBlank { "US" }
         NewPipe.init(
             NewPipeDownloader.instance,
             Localization.fromLocale(locale),
             ContentCountry(country)
+        )
+    }
+
+    /** NewPipe fija el idioma al arrancar: hay que avisarle cuando se cambia en Configuración. */
+    fun updateLanguage() {
+        val locale = AppLanguage.locale
+        NewPipe.setupLocalization(
+            Localization.fromLocale(locale),
+            ContentCountry(locale.country.ifBlank { "US" })
         )
     }
 
@@ -86,9 +96,9 @@ object MusicRepository {
 
     /** Sugerencias de autocompletado mientras se escribe. Si falla la red no hay sugerencias (sin error). */
     suspend fun searchSuggestions(query: String): List<String> = withContext(Dispatchers.IO) {
-        val locale = Locale.getDefault()
+        val locale = AppLanguage.locale
         runCatching {
-            YtMusicApi.searchSuggestions(query, "en", locale.country.ifBlank { "US" })
+            YtMusicApi.searchSuggestions(query, locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
         }.getOrDefault(emptyList())
     }
 
@@ -97,9 +107,9 @@ object MusicRepository {
      * recurre a la búsqueda de canciones de NewPipe; si tampoco responde, lanza la excepción para mostrar el error.
      */
     suspend fun search(query: String): SearchPage = withContext(Dispatchers.IO) {
-        val locale = Locale.getDefault()
+        val locale = AppLanguage.locale
         val hits = runCatching {
-            YtMusicApi.search(query, "en", locale.country.ifBlank { "US" })
+            YtMusicApi.search(query, locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
         }.getOrNull()
         var songs = hits?.songs.orEmpty().map { it.toTrack() }
         val albums = hits?.albums.orEmpty().map { it.toCollectionTrack() }
@@ -123,8 +133,8 @@ object MusicRepository {
      */
     suspend fun loadHome(onProgress: (List<HomeSection>) -> Unit = {}): List<HomeSection> =
         withContext(Dispatchers.IO) {
-            val locale = Locale.getDefault()
-            val hl = "en"
+            val locale = AppLanguage.locale
+            val hl = locale.language.ifBlank { "es" }
             val gl = locale.country.ifBlank { "US" }
             var sections = runCatching {
                 YtMusicApi.home(hl, gl, onProgress = { onProgress(it.toSections()) }).toSections()
@@ -164,8 +174,8 @@ object MusicRepository {
      */
     suspend fun loadNews(onProgress: (List<HomeSection>) -> Unit = {}): List<HomeSection> =
         withContext(Dispatchers.IO) {
-            val locale = Locale.getDefault()
-            val hl = "en"
+            val locale = AppLanguage.locale
+            val hl = locale.language.ifBlank { "es" }
             val gl = locale.country.ifBlank { "US" }
             runCatching {
                 YtMusicApi.news(hl, gl) { onProgress(newsSections(it)) }.let { newsSections(it) }
@@ -192,17 +202,17 @@ object MusicRepository {
 
     /** Categorías de Explorar (estados de ánimo y géneros). Vacía si falla la red. */
     suspend fun exploreCategories(): List<YtMusicApi.ExploreCategory> = withContext(Dispatchers.IO) {
-        val locale = Locale.getDefault()
+        val locale = AppLanguage.locale
         runCatching {
-            YtMusicApi.exploreCategories("en", locale.country.ifBlank { "US" })
+            YtMusicApi.exploreCategories(locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
         }.getOrDefault(emptyList())
     }
 
     /** Estantes (listas, álbumes, canciones) de una categoría de Explorar. Vacía si falla la red. */
     suspend fun categoryFeed(cat: YtMusicApi.ExploreCategory): List<YtMusicApi.FeedShelf> = withContext(Dispatchers.IO) {
-        val locale = Locale.getDefault()
+        val locale = AppLanguage.locale
         runCatching {
-            YtMusicApi.categoryFeed(cat, "en", locale.country.ifBlank { "US" })
+            YtMusicApi.categoryFeed(cat, locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
         }.getOrDefault(emptyList())
     }
 
@@ -255,7 +265,7 @@ object MusicRepository {
 
     // ---------- Artista (la misma lógica que LumodSound: búsqueda de artistas + browse de YouTube Music) ----------
 
-    /** Busca al artista por nombre (filtro "Artists" de YouTube Music) y elige el que mejor coincide. */
+    /** Busca al artista por nombre (filtro "Artistas" de YouTube Music) y elige el que mejor coincide. */
     suspend fun searchArtist(name: String): ArtistUi? = withContext(Dispatchers.IO) {
         val handler = service.searchQHFactory.fromQuery(
             name,
@@ -284,14 +294,14 @@ object MusicRepository {
 
     /**
      * Página del artista con los datos reales de YouTube Music: foto grande, canciones top (y la lista completa),
-     * álbumes y sencillos con su discografía completa, y la descripción para "About".
+     * álbumes y sencillos con su discografía completa, y la descripción para "Acerca de".
      */
     suspend fun artistPage(name: String): ArtistPage = coroutineScope {
-        val artist = searchArtist(name) ?: error("Artist not found")
+        val artist = searchArtist(name) ?: error(tr("Artista no encontrado", "Artist not found"))
         val root = withContext(Dispatchers.IO) { YtMusicApi.browse(artist.browseId) }
         val parsed = YtMusicApi.parseArtist(root, artist.name)
         if (parsed.topSongs.isEmpty() && parsed.albums.isEmpty() && parsed.singles.isEmpty()) {
-            error("Empty artist page")
+            error(tr("Página de artista vacía", "Empty artist page"))
         }
 
         // Lista completa de canciones y discografía completa, en paralelo; si algo falla se usa lo corto
@@ -448,7 +458,7 @@ object MusicRepository {
     private fun YtMusicApi.RadioItem.toTrack() = Track(
         id = "https://www.youtube.com/watch?v=$videoId",
         title = title,
-        artist = artist.ifBlank { "Unknown artist" },
+        artist = artist.ifBlank { tr("Artista desconocido", "Unknown artist") },
         artworkUrl = thumb,
         durationSec = durationSec,
         url = "https://www.youtube.com/watch?v=$videoId"
@@ -457,12 +467,12 @@ object MusicRepository {
     /** Plan B si YouTube no devuelve el Inicio: secciones armadas con búsquedas. */
     private suspend fun loadHomeBySearch(): List<HomeSection> = coroutineScope {
         val defs = listOf(
-            Triple("Today's hits", "PICKED FOR YOU" to SectionStyle.POSTER, "top hits 2026"),
-            Triple("To start your day", "NEW" to SectionStyle.LIST, "new songs this week"),
-            Triple("Reggaetón", null to SectionStyle.SQUARE, "reggaeton hits"),
-            Triple("Spanish pop", null to SectionStyle.SQUARE, "pop en español éxitos"),
-            Triple("Relax", "CHILL" to SectionStyle.SQUARE, "chill vibes songs"),
-            Triple("Classic rock", null to SectionStyle.SQUARE, "classic rock hits")
+            Triple(tr("Éxitos del momento", "Current hits"), tr("SELECCIÓN PARA TI", "PICKS FOR YOU") to SectionStyle.POSTER, "top hits 2026"),
+            Triple(tr("Para empezar el día", "Start your day"), tr("NUEVO", "NEW") to SectionStyle.LIST, "canciones nuevas esta semana"),
+            Triple(tr("Reggaetón", "Reggaeton"), null to SectionStyle.SQUARE, "reggaeton hits"),
+            Triple(tr("Pop en español", "Spanish pop"), null to SectionStyle.SQUARE, "pop en español éxitos"),
+            Triple(tr("Relájate", "Relax"), "CHILL" to SectionStyle.SQUARE, "chill vibes songs"),
+            Triple(tr("Rock clásico", "Classic rock"), null to SectionStyle.SQUARE, "classic rock hits")
         )
         defs.map { (title, meta, query) ->
             async {
@@ -502,7 +512,7 @@ object MusicRepository {
                 .filter { it.format == MediaFormat.M4A }
                 .maxByOrNull { it.averageBitrate }
             ?: streams.maxByOrNull { it.averageBitrate }
-            ?: error("No audio streams")
+            ?: error(tr("Sin streams de audio", "No audio streams"))
         AudioCache.checkFormat(context, track.id, best.itag)
         ResolvedAudio(best.content, best.itag, System.currentTimeMillis()).also { resolved[track.id] = it }
     }
@@ -527,7 +537,7 @@ object MusicRepository {
         val official: String = (if (id.isNotBlank()) runCatching { YtMusicApi.officialVideoId(id) }.getOrNull() else null)
             ?: id.takeIf { it.isNotBlank() && track.isVideo }
             ?: searchOfficialVideoId(track)
-            ?: error("No official video")
+            ?: error(tr("Sin vídeo oficial", "No official video"))
 
         val info = StreamInfo.getInfo(service, "https://www.youtube.com/watch?v=$official")
         val maxHeight = if (DataSaver.enabled) 360 else 1080
@@ -554,13 +564,13 @@ object MusicRepository {
             val lightMuxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly && it.height <= minOf(maxHeight, 720) }.maxByOrNull { it.height }
                 ?: muxed
             if (lightMuxed != null) return@withContext ResolvedVideo(lightMuxed.content, audio?.content, lightMuxed.height, info.name, low)
-            error("No video tracks")
+            error(tr("Sin pistas de vídeo", "No video tracks"))
         }
         when {
             videoOnly != null && audio != null && (muxed == null || videoOnly.height > muxed.height) ->
                 ResolvedVideo(videoOnly.content, audio.content, videoOnly.height, info.name)
             muxed != null -> ResolvedVideo(muxed.content, null, muxed.height, info.name)
-            else -> error("No video tracks")
+            else -> error(tr("Sin pistas de vídeo", "No video tracks"))
         }
     }
 
@@ -597,7 +607,7 @@ object MusicRepository {
     private fun StreamInfoItem.toTrack() = Track(
         id = url,
         title = name,
-        artist = uploaderName?.removeSuffix(" - Topic") ?: "Unknown artist",
+        artist = uploaderName?.removeSuffix(" - Topic") ?: tr("Artista desconocido", "Unknown artist"),
         artworkUrl = thumbnails.maxByOrNull { it.height }?.url,
         durationSec = duration,
         url = url

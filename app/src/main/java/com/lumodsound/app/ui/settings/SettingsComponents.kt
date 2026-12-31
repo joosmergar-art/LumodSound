@@ -1,5 +1,7 @@
 package com.lumodsound.app.ui.settings
 
+import com.lumodsound.app.LanguageMode
+import com.lumodsound.app.tr
 import com.lumodsound.app.data.AudioCache
 import com.lumodsound.app.ui.theme.ThemeMode
 import androidx.compose.animation.core.animateFloatAsState
@@ -215,7 +217,7 @@ fun SettingsScaffold(
 
             GlassCircleButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = tr("Atrás", "Back"),
                 modifier = Modifier.statusBarsPadding().padding(12.dp),
                 size = 42.dp,
                 onClick = onBack
@@ -448,11 +450,38 @@ fun LumodButton(
     }
 }
 
-/** Selector de apariencia: Sistema / Claro / Oscuro, con la píldora seleccionada deslizándose entre opciones. */
+/** Selector de apariencia: Sistema / Claro / Oscuro. */
 @Composable
-fun ThemeSegmented(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
+fun ThemeSegmented(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier: Modifier = Modifier) =
+    Segmented(ThemeMode.values().toList(), selected, { it.label }, onSelect, modifier)
+
+/** Selector de idioma. Cada idioma se escribe en el suyo para poder reconocerlo. */
+@Composable
+fun LanguageSegmented(selected: LanguageMode, onSelect: (LanguageMode) -> Unit, modifier: Modifier = Modifier) =
+    Segmented(
+        LanguageMode.values().toList(),
+        selected,
+        {
+            when (it) {
+                LanguageMode.System -> tr("Sistema", "System")
+                LanguageMode.Spanish -> "Español"
+                LanguageMode.English -> "English"
+            }
+        },
+        onSelect,
+        modifier
+    )
+
+/** Selector de tres opciones, con la píldora seleccionada deslizándose entre ellas. */
+@Composable
+private fun <T> Segmented(
+    modes: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val extras = LocalLumodSoundExtras.current
-    val modes = ThemeMode.values()
     val index = modes.indexOf(selected)
     val slide by animateFloatAsState(index.toFloat(), spring(0.8f, Spring.StiffnessMediumLow), label = "themeSlide")
     val shape = RoundedCornerShape(10.dp)
@@ -488,7 +517,7 @@ fun ThemeSegmented(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier:
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        mode.label,
+                        label(mode),
                         fontSize = 14.sp,
                         fontWeight = if (mode == selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
@@ -540,7 +569,7 @@ fun CacheSizeSegmented(selected: Int, modifier: Modifier = Modifier, onSelect: (
                 ) {
                     Text(
                         when (mode) {
-                            AudioCache.UNLIMITED -> "Unlimited"
+                            AudioCache.UNLIMITED -> tr("Ilimitado", "Unlimited")
                             1024 -> "1 GB"
                             else -> "$mode MB"
                         },

@@ -1,5 +1,7 @@
 package com.lumodsound.app.ui.artist
 
+import com.lumodsound.app.AppLanguage
+import com.lumodsound.app.tr
 import com.lumodsound.app.ui.components.VideoRow
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -70,11 +72,10 @@ import com.lumodsound.app.ui.components.LocalHeroBackdrop
 import com.lumodsound.app.ui.components.fadeSlideIn
 import com.lumodsound.app.ui.components.pressClickable
 import com.lumodsound.app.ui.theme.AccentRed
-import java.util.Locale
 
 /**
  * Pantalla del artista: foto grande arriba con el nombre y los botones de cristal
- * (Reproducir / Aleatorio), canciones populares, álbumes, sencillos y EP, y "About" con la foto del artista
+ * (Reproducir / Aleatorio), canciones populares, álbumes, sencillos y EP, y "Acerca de" con la foto del artista
  * por detrás del texto (como en LumodSound). Los datos son los de la página real del artista en YouTube Music.
  */
 @Composable
@@ -126,7 +127,7 @@ fun ArtistScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Couldn't load this artist.",
+                            tr("No se pudo cargar este artista.", "Couldn't load this artist."),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -134,7 +135,7 @@ fun ArtistScreen(
                         Button(
                             onClick = onRetry,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-                        ) { Text("Retry") }
+                        ) { Text(tr("Reintentar", "Retry")) }
                     }
                 }
 
@@ -147,7 +148,7 @@ fun ArtistScreen(
                 else -> {
                     if (page.popular.isNotEmpty()) {
                         item(key = "popular-title") {
-                            SectionTitle("Popular songs", Modifier.fadeSlideIn(delayMs = 120))
+                            SectionTitle(tr("Canciones populares", "Top songs"), Modifier.fadeSlideIn(delayMs = 120))
                         }
                         val shown = if (showAllSongs) page.popular else page.popular.take(5)
                         items(shown.size, key = { "p-" + shown[it].id }) { i ->
@@ -164,7 +165,7 @@ fun ArtistScreen(
                         if (page.popular.size > 5) {
                             item(key = "popular-more") {
                                 Text(
-                                    if (showAllSongs) "Show less" else "Show more",
+                                    if (showAllSongs) tr("Ver menos", "Show less") else tr("Ver más", "Show more"),
                                     color = AccentRed,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Medium,
@@ -179,19 +180,19 @@ fun ArtistScreen(
 
                     if (page.albums.isNotEmpty()) {
                         item(key = "albums") {
-                            Shelf("Albums", page.albums, "Album", 160.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 260))
+                            Shelf(tr("Álbumes", "Albums"), page.albums, tr("Álbum", "Album"), 160.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 260))
                         }
                     }
                     if (page.singles.isNotEmpty()) {
                         item(key = "singles") {
-                            Shelf("Singles and EPs", page.singles, "Single", 140.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 340))
+                            Shelf(tr("Sencillos y EP", "Singles & EPs"), page.singles, tr("Sencillo", "Single"), 140.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 340))
                         }
                     }
 
                     if (page.videos.isNotEmpty()) {
                         item(key = "videos") {
                             Column(Modifier.fadeSlideIn(delayMs = 380)) {
-                                SectionTitle("Official videos")
+                                SectionTitle(tr("Videos oficiales", "Official videos"))
                                 VideoRow(page.videos, onWatchVideo, cardWidth = 250.dp)
                             }
                         }
@@ -260,7 +261,7 @@ private fun Hero(
 
         GlassCircleButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = "Back",
+            contentDescription = tr("Atrás", "Back"),
             modifier = Modifier.statusBarsPadding().padding(12.dp).fadeSlideIn(delayMs = 0),
             size = 42.dp,
             onClick = onBack
@@ -297,13 +298,13 @@ private fun Hero(
                 ) {
                     GlassPillButton(
                         icon = Icons.Rounded.PlayArrow,
-                        label = "Play",
+                        label = tr("Reproducir", "Play"),
                         onClick = { onPlay(popular.first(), popular) }
                     )
                     Spacer(Modifier.width(12.dp))
                     GlassCircleButton(
                         icon = Icons.Rounded.Shuffle,
-                        contentDescription = "Shuffle",
+                        contentDescription = tr("Aleatorio", "Shuffle"),
                         size = 48.dp,
                         onClick = {
                             val mixed = popular.shuffled()
@@ -439,14 +440,14 @@ private fun Shelf(
 }
 
 /**
- * "About": tarjeta redondeada con la foto del artista por detrás del texto (igual que en LumodSound).
+ * "Acerca de": tarjeta redondeada con la foto del artista por detrás del texto (igual que en LumodSound).
  * La foto se ve arriba y se oscurece hacia abajo para que el texto blanco se lea; al tocarla se despliega toda la descripción.
  */
 @Composable
 private fun About(description: String, image: String?, modifier: Modifier = Modifier) {
     var expanded by remember(description) { mutableStateOf(false) }
     Column(modifier) {
-        SectionTitle("About")
+        SectionTitle(tr("Acerca de", "About"))
         Box(
             Modifier
                 .padding(horizontal = 20.dp)
@@ -493,12 +494,12 @@ private fun About(description: String, image: String?, modifier: Modifier = Modi
 
 /** "45,3 M de suscriptores"; null si no se conoce. */
 private fun subscribersText(n: Long): String? {
-    fun fmt(v: Double) = String.format(Locale.getDefault(), "%.1f", v).replace(Regex("[.,]0$"), "")
+    fun fmt(v: Double) = String.format(AppLanguage.locale, "%.1f", v).replace(Regex("[.,]0$"), "")
     return when {
         n < 0 -> null
-        n >= 1_000_000 -> "${fmt(n / 1_000_000.0)}M subscribers"
-        n >= 1_000 -> "${fmt(n / 1_000.0)}K subscribers"
-        else -> "$n subscribers"
+        n >= 1_000_000 -> tr("${fmt(n / 1_000_000.0)} M de suscriptores", "${fmt(n / 1_000_000.0)}M subscribers")
+        n >= 1_000 -> tr("${fmt(n / 1_000.0)} k de suscriptores", "${fmt(n / 1_000.0)}K subscribers")
+        else -> tr("$n suscriptores", "$n subscribers")
     }
 }
 

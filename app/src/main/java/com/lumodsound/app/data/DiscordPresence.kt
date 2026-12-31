@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -107,7 +108,7 @@ class DiscordPresence(private val context: Context) {
             runCatching { withTimeoutOrNull(4_000) { MusicRepository.albumOf(track)?.title } }.getOrNull().orEmpty()
         }
         val snap = Snapshot(
-            title = track.title.ifBlank { "Untitled" },
+            title = track.title.ifBlank { tr("Sin título", "Untitled") },
             artist = track.artist,
             album = album,
             url = track.url,
@@ -184,7 +185,7 @@ class DiscordPresence(private val context: Context) {
             activity.put("assets", assets)
         }
         if (withButton) {
-            activity.put("buttons", JSONArray().put("Listen on YouTube Music"))
+            activity.put("buttons", JSONArray().put(tr("Escuchar en YouTube Music", "Listen on YouTube Music")))
             activity.put("metadata", JSONObject().put("button_urls", JSONArray().put(link)))
         }
 

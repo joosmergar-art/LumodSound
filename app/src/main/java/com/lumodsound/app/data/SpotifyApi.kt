@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -197,7 +198,7 @@ object SpotifyApi {
             emptyList()
         }
         if (list.isEmpty()) {
-            attempts.add("gist:sin secretos")
+            attempts.add(tr("gist:sin secretos", "gist:no secrets"))
             return null
         }
         val serverSec = serverTimeMs(System.currentTimeMillis()) / 1000
@@ -224,7 +225,7 @@ object SpotifyApi {
             val json = try { JSONObject(r.text) } catch (e: Exception) { null } ?: continue
             val token = json.optString("accessToken").takeIf { it.isNotBlank() } ?: continue
             if (json.optBoolean("isAnonymous", false)) {
-                return TokenResult(null, 0, "The sp_dc cookie is invalid (expired or copied wrong)")
+                return TokenResult(null, 0, tr("La cookie sp_dc no vale (caducó o está mal copiada)", "The sp_dc cookie isn't valid (expired or copied incorrectly)"))
             }
             json.optString("clientId").takeIf { it.isNotBlank() }?.let { clientId = it }
             val exp = json.optLong("accessTokenExpirationTimestampMs", System.currentTimeMillis() + 50 * 60_000L)
@@ -262,7 +263,7 @@ object SpotifyApi {
                 .header("User-Agent", UA)
                 .build()
         )
-        var note1 = "perfil interno: sin respuesta de red"
+        var note1 = tr("perfil interno: sin respuesta de red", "internal profile: no network response")
         if (r1 != null) {
             if (r1.code == 401) throw SpotifyAuthException()
             if (r1.code == 200) {
@@ -272,9 +273,9 @@ object SpotifyApi {
                 val name = profile?.optString("name")?.takeIf { it.isNotBlank() && it != "null" }
                     ?: profile?.optString("uri")?.substringAfterLast(':')?.takeIf { it.isNotBlank() && it != "null" }
                 if (name != null) return name
-                note1 = "perfil interno: la respuesta no trae perfil (¿sesión anónima o hash viejo?)"
+                note1 = tr("perfil interno: la respuesta no trae perfil (¿sesión anónima o hash viejo?)", "internal profile: response has no profile (anonymous session or old hash?)")
             } else {
-                note1 = "perfil interno: HTTP ${r1.code}"
+                note1 = tr("perfil interno: HTTP ${r1.code}", "internal profile: HTTP ${r1.code}")
             }
         }
         val r2 = send(
@@ -288,7 +289,7 @@ object SpotifyApi {
                 .build()
         )
         if (r2 == null) {
-            lastNote = "$note1 · /v1/me: sin respuesta de red"
+            lastNote = tr("$note1 · /v1/me: sin respuesta de red", "$note1 · /v1/me: no network response")
             return null
         }
         if (r2.code == 401) throw SpotifyAuthException()
@@ -299,12 +300,12 @@ object SpotifyApi {
         val me = try { JSONObject(r2.text) } catch (e: Exception) { null }
         val name = me?.optString("display_name")?.takeIf { it.isNotBlank() && it != "null" }
             ?: me?.optString("id")?.takeIf { it.isNotBlank() && it != "null" }
-        if (name == null) lastNote = "$note1 · /v1/me: sin nombre en la respuesta"
+        if (name == null) lastNote = tr("$note1 · /v1/me: sin nombre en la respuesta", "$note1 · /v1/me: no name in the response")
         return name
     }
 
     fun fetchToken(spDc: String): TokenResult {
-        var lastError = "sin respuesta"
+        var lastError = tr("sin respuesta", "no response")
         val attempts = mutableListOf<String>()
         var errBody: String? = null
         // Primero, el método de ArchiveTune (otra fuente de secretos TOTP, reason=transport, mismas cabeceras)
@@ -325,7 +326,7 @@ object SpotifyApi {
                         .build()
                 ) ?: continue
                 if (r.code != 200) {
-                    lastError = "HTTP ${r.code}, secreto v$version"
+                    lastError = tr("HTTP ${r.code}, secreto v$version", "HTTP ${r.code}, secret v$version")
                     attempts.add("v$version:${r.code}")
                     if (errBody == null) errBody = r.text.take(120).replace(Regex("\\s+"), " ").trim().takeIf { it.isNotBlank() }
                     continue
@@ -333,7 +334,7 @@ object SpotifyApi {
                 val json = try { JSONObject(r.text) } catch (e: Exception) { null } ?: continue
                 val token = json.optString("accessToken").takeIf { it.isNotBlank() } ?: continue
                 if (json.optBoolean("isAnonymous", false)) {
-                    return TokenResult(null, 0, "The sp_dc cookie is invalid (expired or copied wrong)")
+                    return TokenResult(null, 0, tr("La cookie sp_dc no vale (caducó o está mal copiada)", "The sp_dc cookie isn't valid (expired or copied incorrectly)"))
                 }
                 json.optString("clientId").takeIf { it.isNotBlank() }?.let { clientId = it }
                 val exp = json.optLong("accessTokenExpirationTimestampMs", now + 50 * 60_000L)
@@ -343,7 +344,7 @@ object SpotifyApi {
         val detail = attempts.takeLast(10).joinToString(" ").takeIf { it.isNotBlank() }
         return TokenResult(
             null, 0,
-            "Spotify no dio el token ($lastError)" +
+            tr("Spotify no dio el token ($lastError)", "Spotify didn't give a token ($lastError)") +
                 (detail?.let { " · intentos: $it" } ?: "") +
                 (errBody?.let { " · respuesta: $it" } ?: "")
         )
@@ -370,19 +371,19 @@ object SpotifyApi {
     /** Interpreta la respuesta de pathfinder: 401 -> renovar token; 429 -> pausa; hash caducado; JSON. */
     private fun readPathfinder(r: Resp?, label: String): PathHttp {
         if (r == null) {
-            lastNote = "$label: sin respuesta de red"
+            lastNote = tr("$label: sin respuesta de red", "$label: no network response")
             return PathHttp(null)
         }
         if (r.code == 401) throw SpotifyAuthException()
         if (r.code == 429) {
             val waitMs = if (r.retryAfterSec > 0) (r.retryAfterSec * 1000).coerceIn(30_000L, 15 * 60_000L) else 120_000L
             pathBlockedUntilMs = System.currentTimeMillis() + waitMs
-            lastNote = "$label: HTTP 429; en pausa ${waitMs / 1000}s"
+            lastNote = tr("$label: HTTP 429; en pausa ${waitMs / 1000}s", "$label: HTTP 429; paused ${waitMs / 1000}s")
             return PathHttp(null)
         }
         val text = r.text
         if (r.code == 412 || text.contains("PersistedQueryNotFound", ignoreCase = true)) {
-            lastNote = "$label: hash rechazado (PersistedQueryNotFound)"
+            lastNote = tr("$label: hash rechazado (PersistedQueryNotFound)", "$label: hash rejected (PersistedQueryNotFound)")
             return PathHttp(null, hashRejected = true)
         }
         if (r.code != 200) {
@@ -391,12 +392,12 @@ object SpotifyApi {
         }
         val json = try { JSONObject(text) } catch (e: Exception) { null }
         if (json == null) {
-            lastNote = "$label: respuesta ilegible"
+            lastNote = tr("$label: respuesta ilegible", "$label: unreadable response")
             return PathHttp(null)
         }
         val error = json.optJSONArray("errors")?.optJSONObject(0)?.optString("message")?.takeIf { it.isNotBlank() }
         if (error != null && json.optJSONObject("data") == null) {
-            lastNote = "$label: Spotify respondió «$error»"
+            lastNote = tr("$label: Spotify respondió «$error»", "$label: Spotify replied “$error”")
             return PathHttp(null)
         }
         return PathHttp(json)
@@ -433,7 +434,7 @@ object SpotifyApi {
                 .header("User-Agent", UA)
                 .build()
         )
-        return readPathfinder(r, "Búsqueda interna")
+        return readPathfinder(r, tr("Búsqueda interna", "Internal search"))
     }
 
     /** Consulta 2 (respaldo, la de SimpMusic): `searchTracks` por GET a pathfinder/v1; sí necesita client-token. */
@@ -463,7 +464,7 @@ object SpotifyApi {
                 .header("User-Agent", UA)
                 .build()
         )
-        return readPathfinder(r, "Búsqueda interna (v1)")
+        return readPathfinder(r, tr("Búsqueda interna (v1)", "Internal search (v1)"))
     }
 
     /**
@@ -482,7 +483,7 @@ object SpotifyApi {
         if (json == null) return PathResult(null, false)
         val items = json.optJSONObject("data")?.optJSONObject("searchV2")?.optJSONObject("tracksV2")?.optJSONArray("items")
         if (items == null) {
-            lastNote = "Búsqueda interna: respuesta sin resultados"
+            lastNote = tr("Búsqueda interna: respuesta sin resultados", "Internal search: response with no results")
             return PathResult(null, false)
         }
         val wanted = norm(title)
@@ -525,15 +526,15 @@ object SpotifyApi {
             if (best == null || diff < best.second) best = id to diff
         }
         if (seen == 0) {
-            lastNote = "Búsqueda interna: Spotify no devolvió canciones para «$title»"
+            lastNote = tr("Búsqueda interna: Spotify no devolvió canciones para «$title»", "Internal search: Spotify returned no songs for “$title”")
             return PathResult(null, false) // sin resultados: se deja que pruebe v1/search
         }
         val pick = best
         if (pick != null) {
-            lastNote = "Búsqueda: OK (interna)"
+            lastNote = tr("Búsqueda: OK (interna)", "Search: OK (internal)")
             return PathResult(pick.first, true)
         }
-        lastNote = "Búsqueda: $seen resultados pero ninguno coincide con «$title» (${durationSec}s); el primero fue $firstSeen"
+        lastNote = tr("Búsqueda: $seen resultados pero ninguno coincide con «$title» (${durationSec}s); el primero fue $firstSeen", "Search: $seen results but none matches “$title” (${durationSec}s); the first was $firstSeen")
         return PathResult(null, true)
     }
 
@@ -544,7 +545,7 @@ object SpotifyApi {
     fun findTrackId(token: String, title: String, artist: String, durationSec: Long): String? {
         val cooldown = searchCooldownSec()
         if (cooldown > 0) {
-            lastNote = "Búsqueda: en pausa ${cooldown}s por el límite de Spotify (429)"
+            lastNote = tr("Búsqueda: en pausa ${cooldown}s por el límite de Spotify (429)", "Search: paused ${cooldown}s due to Spotify's limit (429)")
             return null
         }
         // 1) Buscador interno (pathfinder); 2) si no respondió, api.spotify.com/v1/search (que suele dar 429)
@@ -552,13 +553,13 @@ object SpotifyApi {
         if (remainingSec(pathBlockedUntilMs) == 0L) {
             val pr = searchViaPathfinder(token, title, artist, durationSec)
             if (pr.usable) return pr.id
-            pathNote = lastNote ?: "Búsqueda interna: sin resultado"
+            pathNote = lastNote ?: tr("Búsqueda interna: sin resultado", "Internal search: no result")
         } else {
-            pathNote = "Búsqueda interna: en pausa ${remainingSec(pathBlockedUntilMs)}s"
+            pathNote = tr("Búsqueda interna: en pausa ${remainingSec(pathBlockedUntilMs)}s", "Internal search: paused ${remainingSec(pathBlockedUntilMs)}s")
         }
         val v1Pause = remainingSec(searchBlockedUntilMs)
         if (v1Pause > 0) {
-            lastNote = "$pathNote · v1 en pausa ${v1Pause}s"
+            lastNote = tr("$pathNote · v1 en pausa ${v1Pause}s", "$pathNote · v1 paused ${v1Pause}s")
             return null
         }
         val queries = listOf("track:$title artist:$artist", "$title $artist")
@@ -574,7 +575,7 @@ object SpotifyApi {
                     .build()
             )
             if (r == null) {
-                lastNote = "Búsqueda: sin respuesta de red"
+                lastNote = tr("Búsqueda: sin respuesta de red", "Search: no network response")
                 continue
             }
             lastCode = r.code
@@ -583,18 +584,18 @@ object SpotifyApi {
                 // Pausa global: Retry-After si viene (entre 30 s y 15 min); si no, 2 min. Y no se reintenta con la 2.ª consulta.
                 val waitMs = if (r.retryAfterSec > 0) (r.retryAfterSec * 1000).coerceIn(30_000L, 15 * 60_000L) else 120_000L
                 searchBlockedUntilMs = System.currentTimeMillis() + waitMs
-                lastNote = "$pathNote · v1: HTTP 429 (Spotify limita esta API); en pausa ${waitMs / 1000}s"
+                lastNote = tr("$pathNote · v1: HTTP 429 (Spotify limita esta API); en pausa ${waitMs / 1000}s", "$pathNote · v1: HTTP 429 (Spotify rate-limits this API); paused ${waitMs / 1000}s")
                 return null
             }
             if (r.code != 200) {
-                lastNote = "Búsqueda: HTTP ${r.code}"
+                lastNote = tr("Búsqueda: HTTP ${r.code}", "Search: HTTP ${r.code}")
                 continue
             }
             val items = try {
                 JSONObject(r.text).optJSONObject("tracks")?.optJSONArray("items")
             } catch (e: Exception) { null }
             if (items == null) {
-                lastNote = "Búsqueda: respuesta sin resultados"
+                lastNote = tr("Búsqueda: respuesta sin resultados", "Search: response with no results")
                 continue
             }
             val wanted = norm(title)
@@ -612,13 +613,13 @@ object SpotifyApi {
             }
             val pick = best
             if (pick != null && (durationSec <= 0 || pick.second <= 15)) {
-                lastNote = "Búsqueda: OK"
+                lastNote = tr("Búsqueda: OK", "Search: OK")
                 return pick.first
             }
         }
         if (lastNote == null || seen > 0 || lastCode == 200) {
-            lastNote = if (seen == 0) "Búsqueda: Spotify no devolvió canciones para «$title»"
-            else "Búsqueda: $seen resultados pero ninguno coincide con «$title» (${durationSec}s); el primero fue $firstSeen"
+            lastNote = if (seen == 0) tr("Búsqueda: Spotify no devolvió canciones para «$title»", "Search: Spotify returned no songs for “$title”")
+            else tr("Búsqueda: $seen resultados pero ninguno coincide con «$title» (${durationSec}s); el primero fue $firstSeen", "Search: $seen results but none matches “$title” (${durationSec}s); the first was $firstSeen")
         }
         return null
     }
@@ -638,16 +639,16 @@ object SpotifyApi {
                 .build()
         )
         if (r == null) {
-            lastNote = "Letra: sin respuesta de red"
+            lastNote = tr("Letra: sin respuesta de red", "Lyrics: no network response")
             return null
         }
         if (r.code == 401) throw SpotifyAuthException()
         if (r.code == 404) {
-            lastNote = "Letra: Spotify no tiene letra para esta canción"
+            lastNote = tr("Letra: Spotify no tiene letra para esta canción", "Lyrics: Spotify has no lyrics for this song")
             return LyricsState.NotFound
         }
         if (r.code != 200) {
-            lastNote = "Letra: HTTP ${r.code}"
+            lastNote = tr("Letra: HTTP ${r.code}", "Lyrics: HTTP ${r.code}")
             return null
         }
         val lyrics = try { JSONObject(r.text).optJSONObject("lyrics") } catch (e: Exception) { null }
@@ -664,9 +665,9 @@ object SpotifyApi {
             lines += LyricLine(o.optString("startTimeMs").toLongOrNull() ?: 0L, words)
         }
         lastNote = when {
-            synced && lines.isNotEmpty() -> "Letra: OK (sincronizada)"
-            plain.isNotEmpty() -> "Letra: OK (sin sincronizar)"
-            else -> "Letra: vacía"
+            synced && lines.isNotEmpty() -> tr("Letra: OK (sincronizada)", "Lyrics: OK (synced)")
+            plain.isNotEmpty() -> tr("Letra: OK (sin sincronizar)", "Lyrics: OK (unsynced)")
+            else -> tr("Letra: vacía", "Lyrics: empty")
         }
         return when {
             synced && lines.isNotEmpty() -> LyricsState.Synced(lines.sortedBy { it.timeMs })
@@ -802,18 +803,18 @@ object SpotifyApi {
         }
         if (r != null && r.code == 400) {
             // El cuerpo de la respuesta dice qué campo rechaza Spotify
-            lastNote = "Token de cliente: HTTP 400 · ${tried.joinToString(" ")} · client_id=${clientId.take(8)}… ${r.text.take(160)}".trim()
+            lastNote = tr("Token de cliente: HTTP 400 · ${tried.joinToString(" ")} · client_id=${clientId.take(8)}… ${r.text.take(160)}", "Client token: HTTP 400 · ${tried.joinToString(" ")} · client_id=${clientId.take(8)}… ${r.text.take(160)}").trim()
             return null
         }
         if (r == null || r.code != 200) {
-            lastNote = "Token de cliente: ${if (r == null) "sin respuesta de red" else "HTTP ${r.code}"} · ${tried.joinToString(" ")}"
+            lastNote = "${tr("Token de cliente", "Client token")}: ${if (r == null) tr("sin respuesta de red", "no network response") else "HTTP ${r.code}"} · ${tried.joinToString(" ")}"
             return null
         }
         val token = try {
             JSONObject(r.text).optJSONObject("granted_token")?.optString("token")?.takeIf { it.isNotBlank() }
         } catch (e: Exception) { null }
         if (token == null) {
-            lastNote = "Token de cliente: Spotify no lo concedió"
+            lastNote = tr("Token de cliente: Spotify no lo concedió", "Client token: Spotify didn't grant it")
             return null
         }
         clientTokenValue = token
@@ -826,7 +827,7 @@ object SpotifyApi {
     /** Pide a song.link el id de Spotify de un video de YouTube (coincide la grabación exacta, sin buscar por texto). */
     fun trackIdFromYoutube(youtubeUrl: String): String? {
         if (songLinkDisabled) {
-            lastNote = "song.link: desactivado (su API pública fue retirada)"
+            lastNote = tr("song.link: desactivado (su API pública fue retirada)", "song.link: disabled (its public API was retired)")
             return null
         }
         val r = send(
@@ -837,12 +838,12 @@ object SpotifyApi {
                 .build()
         )
         if (r == null) {
-            lastNote = "song.link: sin respuesta de red"
+            lastNote = tr("song.link: sin respuesta de red", "song.link: no network response")
             return null
         }
         if (r.code == 401 || r.code == 403) {
             songLinkDisabled = true
-            lastNote = "song.link: HTTP ${r.code} (API pública retirada; se desactiva)"
+            lastNote = tr("song.link: HTTP ${r.code} (API pública retirada; se desactiva)", "song.link: HTTP ${r.code} (public API retired; disabling)")
             return null
         }
         if (r.code != 200) {
@@ -853,7 +854,7 @@ object SpotifyApi {
             JSONObject(r.text).optJSONObject("linksByPlatform")?.optJSONObject("spotify")?.optString("entityUniqueId")
         } catch (e: Exception) { null }
         val id = unique?.substringAfter("::", "")?.takeIf { it.isNotBlank() }
-        if (id == null) lastNote = "song.link: no conoce esta canción en Spotify"
+        if (id == null) lastNote = tr("song.link: no conoce esta canción en Spotify", "song.link: doesn't know this song on Spotify")
         else lastNote = "song.link: OK"
         return id
     }
@@ -894,25 +895,25 @@ object SpotifyApi {
                 .build()
         )
         if (r == null) {
-            lastNote = "Canvas: sin respuesta de red"
+            lastNote = tr("Canvas: sin respuesta de red", "Canvas: no network response")
             return null
         }
         if (r.code == 401) throw SpotifyAuthException()
         if (r.code != 200) {
-            lastNote = "Canvas: HTTP ${r.code}" + if (r.code == 429) " (límite de peticiones)" else ""
+            lastNote = "Canvas: HTTP ${r.code}" + if (r.code == 429) tr(" (límite de peticiones)", " (request limit)") else ""
             return null
         }
         val json = try { JSONObject(r.text) } catch (e: Exception) { null }
         if (json == null) {
-            lastNote = "Canvas: respuesta ilegible"
+            lastNote = tr("Canvas: respuesta ilegible", "Canvas: unreadable response")
             return null
         }
         val error = json.optJSONArray("errors")?.optJSONObject(0)?.optString("message")?.takeIf { it.isNotBlank() }
         val url = findMp4(json.opt("data"))
         lastNote = when {
             url != null -> "Canvas: OK"
-            error != null -> "Canvas: Spotify respondió «$error» (puede haber cambiado el hash de la consulta)"
-            else -> "Canvas: esta canción no tiene"
+            error != null -> tr("Canvas: Spotify respondió «$error» (puede haber cambiado el hash de la consulta)", "Canvas: Spotify replied “$error” (the query hash may have changed)")
+            else -> tr("Canvas: esta canción no tiene", "Canvas: this song has none")
         }
         return url
     }
@@ -1014,21 +1015,21 @@ object SpotifyApi {
                 .build()
         )
         if (r == null) {
-            lastNote = "Canvas (spclient): sin respuesta de red"
+            lastNote = tr("Canvas (spclient): sin respuesta de red", "Canvas (spclient): no network response")
             return CanvasRes(null, false)
         }
         if (r.code == 401) throw SpotifyAuthException()
         if (r.code != 200) {
-            lastNote = "Canvas (spclient): HTTP ${r.code}" + if (r.code == 429) " (límite de peticiones)" else ""
+            lastNote = "Canvas (spclient): HTTP ${r.code}" + if (r.code == 429) tr(" (límite de peticiones)", " (request limit)") else ""
             return CanvasRes(null, false)
         }
         val url = try {
             decodeCanvasUrls(r.bytes)[trackUri]
         } catch (e: Exception) {
-            lastNote = "Canvas (spclient): respuesta ilegible (${e.message})"
+            lastNote = tr("Canvas (spclient): respuesta ilegible (${e.message})", "Canvas (spclient): unreadable response (${e.message})")
             return CanvasRes(null, false)
         }
-        lastNote = if (url != null) "Canvas: OK" else "Canvas: esta canción no tiene"
+        lastNote = if (url != null) "Canvas: OK" else tr("Canvas: esta canción no tiene", "Canvas: this song has none")
         return CanvasRes(url, true)
     }
 
@@ -1098,7 +1099,7 @@ class SpotifyService(context: Context) {
         if (failed != null && System.currentTimeMillis() - failed < FAIL_TTL_MS) return null
         val pause = SpotifyApi.searchCooldownSec()
         if (pause > 0) {
-            store.setLastResult("Búsqueda: en pausa ${pause}s por el límite de Spotify (429)")
+            store.setLastResult(tr("Búsqueda: en pausa ${pause}s por el límite de Spotify (429)", "Search: paused ${pause}s due to Spotify's limit (429)"))
             return null
         }
         // 1) song.link da la grabación exacta a partir del enlace de YouTube; 2) búsqueda de Spotify por texto
@@ -1113,10 +1114,10 @@ class SpotifyService(context: Context) {
         else {
             // Solo se cachea el fallo "sin coincidencia"; con 429, red o sesión caída se reintenta más tarde.
             val note = SpotifyApi.lastNote.orEmpty()
-            if (note.contains("ninguno coincide") || note.contains("no devolvió canciones")) {
+            if (note.contains(tr("ninguno coincide", "none matches")) || note.contains(tr("no devolvió canciones", "returned no songs"))) {
                 failedAt[song.url] = System.currentTimeMillis()
             }
-            store.setLastResult("$linkNote · ${SpotifyApi.lastNote ?: "búsqueda sin resultado"}")
+            store.setLastResult("$linkNote · ${SpotifyApi.lastNote ?: tr("búsqueda sin resultado", "search with no result")}")
         }
         return id
     }
@@ -1132,21 +1133,21 @@ class SpotifyService(context: Context) {
             SpotifyApi.lastNote = null
             val id = trackId(song)
             if (id == null) {
-                lastLyricsReason = SpotifyApi.lastNote ?: "Song not found on Spotify"
+                lastLyricsReason = SpotifyApi.lastNote ?: tr("No se encontró la canción en Spotify", "Song not found on Spotify")
                 return@withContext null
             }
             val result = withToken { SpotifyApi.lyrics(it, id) }
-            store.setLastResult(SpotifyApi.lastNote ?: "Letra: sin resultado")
+            store.setLastResult(SpotifyApi.lastNote ?: tr("Letra: sin resultado", "Lyrics: no result"))
             lastLyricsReason = when {
-                result == null -> SpotifyApi.lastNote ?: "Couldn't use the Spotify session"
-                result is LyricsState.NotFound -> "No lyrics on Spotify"
+                result == null -> SpotifyApi.lastNote ?: tr("No se pudo usar la sesión de Spotify", "Couldn't use the Spotify session")
+                result is LyricsState.NotFound -> tr("Sin letra en Spotify", "No lyrics on Spotify")
                 else -> null
             }
             result
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            lastLyricsReason = e.message?.takeIf { it.isNotBlank() } ?: "Unknown error"
+            lastLyricsReason = e.message?.takeIf { it.isNotBlank() } ?: tr("Error desconocido", "Unknown error")
             null
         }
     }
@@ -1155,7 +1156,7 @@ class SpotifyService(context: Context) {
         try {
             val id = trackId(song) ?: return@withContext null
             val url = withToken { SpotifyApi.canvasUrl(it, id) }
-            store.setLastResult(SpotifyApi.lastNote ?: "Canvas: sin resultado")
+            store.setLastResult(SpotifyApi.lastNote ?: tr("Canvas: sin resultado", "Canvas: no result"))
             url
         } catch (e: Exception) {
             null
@@ -1164,7 +1165,7 @@ class SpotifyService(context: Context) {
 
     /** Comprueba la sesión: pide token y lee el nombre de usuario (se guarda). Devuelve un resumen legible. */
     suspend fun verifySession(): String = withContext(Dispatchers.IO) {
-        val spDc = store.spDc() ?: return@withContext "No Spotify session"
+        val spDc = store.spDc() ?: return@withContext tr("No hay sesión de Spotify", "No Spotify session")
         val tr = SpotifyApi.fetchToken(spDc)
         val token = tr.token
         if (token == null) {
@@ -1177,17 +1178,17 @@ class SpotifyService(context: Context) {
             SpotifyApi.lastNote = null
             val name = SpotifyApi.fetchProfileName(token)
             store.setUserName(name)
-            if (name != null) "Signed in as $name"
-            else "Token OK, pero no se pudo leer el usuario (${SpotifyApi.lastNote ?: "sin detalle"})"
+            if (name != null) tr("Sesión iniciada como $name", "Signed in as $name")
+            else tr("Token OK, pero no se pudo leer el usuario (${SpotifyApi.lastNote ?: "sin detalle"})", "Token OK, but couldn't read the user (${SpotifyApi.lastNote ?: "no details"})")
         } catch (e: SpotifyAuthException) {
             store.setUserName(null)
-            "Spotify rechazó el token (401) al leer el usuario"
+            tr("Spotify rechazó el token (401) al leer el usuario", "Spotify rejected the token (401) while reading the user")
         }
     }
 
     /** Prueba de punta a punta con una canción conocida; devuelve un resumen paso a paso. */
     suspend fun diagnose(): String = withContext(Dispatchers.IO) {
-        val spDc = store.spDc() ?: return@withContext "No Spotify session"
+        val spDc = store.spDc() ?: return@withContext tr("No hay sesión de Spotify", "No Spotify session")
         val sb = StringBuilder()
         val tr = SpotifyApi.fetchToken(spDc)
         val token = tr.token
@@ -1202,28 +1203,28 @@ class SpotifyService(context: Context) {
             val name = SpotifyApi.fetchProfileName(token)
             store.setUserName(name)
             sb.appendLine(
-                if (name != null) "Usuario: $name (sesión iniciada)"
-                else "Usuario: no se pudo leer (${SpotifyApi.lastNote ?: "sin detalle"})"
+                if (name != null) tr("Usuario: $name (sesión iniciada)", "User: $name (signed in)")
+                else tr("Usuario: no se pudo leer (${SpotifyApi.lastNote ?: "sin detalle"})", "User: couldn't be read (${SpotifyApi.lastNote ?: "no details"})")
             )
         } catch (e: SpotifyAuthException) {
-            sb.appendLine("Usuario: Spotify rechazó el token (401)")
+            sb.appendLine(tr("Usuario: Spotify rechazó el token (401)", "User: Spotify rejected the token (401)"))
         }
         try {
             SpotifyApi.lastNote = null
             var id = SpotifyApi.trackIdFromYoutube("https://www.youtube.com/watch?v=4NRXx6U8ABQ")
-            sb.appendLine(SpotifyApi.lastNote ?: "song.link: sin resultado")
+            sb.appendLine(SpotifyApi.lastNote ?: tr("song.link: sin resultado", "song.link: no result"))
             if (id == null) {
                 id = SpotifyApi.findTrackId(token, "Blinding Lights", "The Weeknd", 200)
-                sb.appendLine(SpotifyApi.lastNote ?: "Búsqueda: sin resultado")
+                sb.appendLine(SpotifyApi.lastNote ?: tr("Búsqueda: sin resultado", "Search: no result"))
             }
             if (id == null) return@withContext sb.toString().trim()
             SpotifyApi.lyrics(token, id)
-            sb.appendLine(SpotifyApi.lastNote ?: "Letra: sin resultado")
+            sb.appendLine(SpotifyApi.lastNote ?: tr("Letra: sin resultado", "Lyrics: no result"))
             SpotifyApi.canvasUrl(token, id)
-            sb.append(SpotifyApi.lastNote ?: "Canvas: sin resultado")
+            sb.append(SpotifyApi.lastNote ?: tr("Canvas: sin resultado", "Canvas: no result"))
         } catch (e: SpotifyAuthException) {
             store.clearToken()
-            sb.append("Spotify rechazó el token (401)")
+            sb.append(tr("Spotify rechazó el token (401)", "Spotify rejected the token (401)"))
         } catch (e: Exception) {
             sb.append("Error: ${e.message}")
         }

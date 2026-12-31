@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.components
 
+import com.lumodsound.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +74,7 @@ fun VideoCard(track: Track, width: Dp, modifier: Modifier = Modifier, onClick: (
                     .border(0.6.dp, Color.White.copy(alpha = 0.35f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Watch video", tint = Color.White, modifier = Modifier.size(28.dp))
+                Icon(Icons.Rounded.PlayArrow, contentDescription = tr("Ver video", "Watch video"), tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
         Spacer(Modifier.height(8.dp))

@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.video
 
+import com.lumodsound.app.tr
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.view.SurfaceView
@@ -227,7 +228,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "Couldn't load this song's official video.",
+                    tr("No se pudo cargar el vídeo oficial de esta canción.", "Couldn't load this song's official video."),
                     color = Color.White.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center
                 )
@@ -239,12 +240,12 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                             attempt++
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-                    ) { Text("Retry") }
+                    ) { Text(tr("Reintentar", "Retry")) }
                     Spacer(Modifier.width(10.dp))
                     Button(
                         onClick = { closing = true },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.16f), contentColor = Color.White)
-                    ) { Text("Close") }
+                    ) { Text(tr("Cerrar", "Close")) }
                 }
             }
             load is VideoLoad.Loading || buffering -> CircularProgressIndicator(
@@ -276,7 +277,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                     Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, "Close") { closing = true }
+                    RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("Cerrar", "Close")) { closing = true }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -316,7 +317,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                     ) {
                         Icon(
                             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = if (isPlaying) tr("Pausar", "Pause") else tr("Reproducir", "Play"),
                             tint = Color.White,
                             modifier = Modifier.size(40.dp)
                         )
@@ -348,7 +349,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Icon(
                             if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                            contentDescription = "Full screen",
+                            contentDescription = tr("Pantalla completa", "Full screen"),
                             tint = Color.White,
                             modifier = Modifier
                                 .size(36.dp)

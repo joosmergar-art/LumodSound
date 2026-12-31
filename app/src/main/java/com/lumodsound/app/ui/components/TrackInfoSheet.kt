@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.components
 
+import com.lumodsound.app.tr
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -78,8 +79,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Hoja "Info" de una canción: sube desde abajo con el fondo desenfocado, título
- * centrado con "Done" en rojo, cabecera con la carátula y datos en una lista agrupada (etiqueta a la izquierda,
+ * Hoja "Información" de una canción: sube desde abajo con el fondo desenfocado, título
+ * centrado con "Listo" en rojo, cabecera con la carátula y datos en una lista agrupada (etiqueta a la izquierda,
  * valor a la derecha). Debajo, accesos para buscar la canción en Musixmatch y en Genius.
  */
 @Composable
@@ -164,17 +165,17 @@ private fun InfoSheet(track: Track, info: SongInfo, loading: Boolean, onDone: ()
                 .clip(RoundedCornerShape(50))
                 .background(ink.copy(alpha = 0.3f))
         )
-        // Título y "Done"
+        // Título y "Listo"
         Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp)) {
             Text(
-                "Info",
+                tr("Información", "Info"),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = ink,
                 modifier = Modifier.align(Alignment.Center)
             )
             Text(
-                "Done",
+                tr("Listo", "Done"),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = AccentRed,
@@ -224,27 +225,27 @@ private fun InfoSheet(track: Track, info: SongInfo, loading: Boolean, onDone: ()
                 .background(extras.group)
         ) {
             val unknown = if (loading) null else "—"
-            InfoRow("Genre", info.genre ?: unknown, loading && info.genre == null)
+            InfoRow(tr("Género", "Genre"), info.genre ?: unknown, loading && info.genre == null)
             InfoDivider()
-            InfoRow("Artist", info.artist.ifBlank { "—" }, false)
+            InfoRow(tr("Artista", "Artist"), info.artist.ifBlank { "—" }, false)
             InfoDivider()
-            InfoRow("Album", info.album ?: unknown, loading && info.album == null)
+            InfoRow(tr("Álbum", "Album"), info.album ?: unknown, loading && info.album == null)
             InfoDivider()
-            InfoRow("Year", info.year ?: unknown, loading && info.year == null)
+            InfoRow(tr("Año", "Year"), info.year ?: unknown, loading && info.year == null)
             InfoDivider()
-            InfoRow("Duration", if (info.durationSec > 0) formatTime(info.durationSec * 1000) else "—", false)
+            InfoRow(tr("Duración", "Duration"), if (info.durationSec > 0) formatTime(info.durationSec * 1000) else "—", false)
             // Datos de YouTube Music (InnerTube): solo salen las filas que la canción tiene
-            info.label?.let { InfoDivider(); InfoRow("Label", it, false) }
-            info.releaseDate?.let { InfoDivider(); InfoRow("Release", it, false) }
+            info.label?.let { InfoDivider(); InfoRow(tr("Sello", "Label"), it, false) }
+            info.releaseDate?.let { InfoDivider(); InfoRow(tr("Lanzamiento", "Released"), it, false) }
             info.credits.forEach { (k, v) -> InfoDivider(); InfoRow(k, v, false) }
-            info.copyright?.let { InfoDivider(); InfoRow("Rights", it, false) }
+            info.copyright?.let { InfoDivider(); InfoRow(tr("Derechos", "Copyright"), it, false) }
         }
 
-        // "About" (Wikipedia) y la descripción del vídeo de YouTube, igual que las fuentes de texto de Mochy
+        // "Acerca de" (Wikipedia) y la descripción del vídeo de YouTube, igual que las fuentes de texto de Mochy
         if (info.about != null) {
             Spacer(Modifier.height(18.dp))
             TextCard(
-                title = "About",
+                title = tr("Acerca de", "About"),
                 text = info.about,
                 footer = "Wikipedia",
                 onFooter = info.aboutUrl?.let { url -> { openUrl(context, url) } },
@@ -254,7 +255,7 @@ private fun InfoSheet(track: Track, info: SongInfo, loading: Boolean, onDone: ()
         if (info.description != null) {
             Spacer(Modifier.height(18.dp))
             TextCard(
-                title = "Description",
+                title = tr("Descripción", "Description"),
                 text = info.description,
                 footer = "YouTube Music",
                 onFooter = null,
@@ -272,11 +273,11 @@ private fun InfoSheet(track: Track, info: SongInfo, loading: Boolean, onDone: ()
                 .clip(RoundedCornerShape(14.dp))
                 .background(extras.group)
         ) {
-            LinkRow(Icons.Outlined.Lyrics, Color(0xFFFF6050), "Search on Musixmatch") {
+            LinkRow(Icons.Outlined.Lyrics, Color(0xFFFF6050), tr("Buscar en Musixmatch", "Search on Musixmatch")) {
                 openUrl(context, "https://www.musixmatch.com/search/" + Uri.encode(query))
             }
             InfoDivider(start = 62.dp)
-            LinkRow(Icons.Outlined.Search, Color(0xFFE6C700), "Search on Genius") {
+            LinkRow(Icons.Outlined.Search, Color(0xFFE6C700), tr("Buscar en Genius", "Search on Genius")) {
                 openUrl(context, "https://genius.com/search?q=" + Uri.encode(query))
             }
         }
@@ -319,7 +320,7 @@ private fun TextCard(
             )
             if (long) {
                 Text(
-                    if (expanded) "Less" else "More",
+                    if (expanded) tr("Menos", "Less") else tr("Más", "More"),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = AccentRed,

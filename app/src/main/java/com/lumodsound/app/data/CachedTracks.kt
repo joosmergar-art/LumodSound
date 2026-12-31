@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import org.json.JSONObject
 
@@ -49,7 +50,7 @@ object CachedTracks {
     /** Canción guardada en la caché antes de que se anotaran sus datos: se puede reproducir, pero sin título. */
     fun placeholder(id: String): Track = Track(
         id = id,
-        title = "Untitled",
+        title = tr("Sin título", "Untitled"),
         artist = "",
         artworkUrl = null,
         durationSec = 0,

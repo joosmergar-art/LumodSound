@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
@@ -46,7 +47,7 @@ object LocalMusic {
                     val artist = c.getString(artistCol).orEmpty().takeUnless { it == "<unknown>" }.orEmpty()
                     out += Track(
                         id = "local:$id",
-                        title = c.getString(titleCol).orEmpty().ifBlank { "Untitled" },
+                        title = c.getString(titleCol).orEmpty().ifBlank { tr("Sin título", "Untitled") },
                         artist = artist,
                         // Carátula propia de cada canción (la incrustada en el archivo); Coil la abre como cualquier content://
                         artworkUrl = "content://media/external/audio/media/$id/albumart",

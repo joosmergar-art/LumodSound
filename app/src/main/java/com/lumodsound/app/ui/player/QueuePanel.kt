@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.player
 
+import com.lumodsound.app.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -149,7 +150,7 @@ fun QueuePanel(
             ) {
                 Icon(
                     if (liked) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    contentDescription = if (liked) "Remove from favorites" else "Add to favorites",
+                    contentDescription = if (liked) tr("Quitar de favoritos", "Remove from favorites") else tr("Añadir a favoritos", "Add to favorites"),
                     tint = Color.White.copy(alpha = 0.90f),
                     modifier = Modifier.size(24.dp)
                 )
@@ -164,7 +165,7 @@ fun QueuePanel(
             ) {
                 Icon(
                     Icons.Filled.MoreHoriz,
-                    contentDescription = "More options",
+                    contentDescription = tr("Más opciones", "More options"),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)
                 )
@@ -179,7 +180,7 @@ fun QueuePanel(
             ModePill(
                 active = shuffle,
                 icon = Icons.Filled.Shuffle,
-                description = if (shuffle) "Shuffle on" else "Shuffle off",
+                description = if (shuffle) tr("Aleatorio activado", "Shuffle on") else tr("Aleatorio desactivado", "Shuffle off"),
                 onClick = onShuffle,
                 modifier = Modifier.weight(1f)
             )
@@ -187,9 +188,9 @@ fun QueuePanel(
                 active = repeat != RepeatMode.OFF,
                 icon = if (repeat == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
                 description = when (repeat) {
-                    RepeatMode.OFF -> "Repeat off"
-                    RepeatMode.ALL -> "Repeat whole queue"
-                    RepeatMode.ONE -> "Repeat this song"
+                    RepeatMode.OFF -> tr("Repetir desactivado", "Repeat off")
+                    RepeatMode.ALL -> tr("Repetir toda la cola", "Repeat queue")
+                    RepeatMode.ONE -> tr("Repetir esta canción", "Repeat this song")
                 },
                 onClick = onRepeat,
                 modifier = Modifier.weight(1f)
@@ -197,18 +198,18 @@ fun QueuePanel(
             ModePill(
                 active = autoplay,
                 icon = Icons.Filled.AllInclusive,
-                description = if (autoplay) "Autoplay on" else "Autoplay off",
+                description = if (autoplay) tr("Reproducción automática activada", "Autoplay on") else tr("Reproducción automática desactivada", "Autoplay off"),
                 onClick = onAutoplay,
                 modifier = Modifier.weight(1f)
             )
         }
 
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-            item(key = "hdr-up") { SectionTitle("Continue playing", null) }
+            item(key = "hdr-up") { SectionTitle(tr("Continuar reproduciendo", "Continue playing"), null) }
             if (upcoming.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        "No more songs in the queue",
+                        tr("No hay más canciones en la cola", "No more songs in the queue"),
                         color = Color.White.copy(alpha = 0.60f),
                         fontSize = 15.sp,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
@@ -249,9 +250,9 @@ fun QueuePanel(
             if (autoplay) {
                 item(key = "hdr-auto") {
                     SectionTitle(
-                        "Autoplay",
-                        if (suggestions.isEmpty()) "Finding similar music…"
-                        else "Similar music will play when the queue ends"
+                        tr("Reproducción automática", "Autoplay"),
+                        if (suggestions.isEmpty()) tr("Buscando música parecida…", "Finding similar music…")
+                        else tr("Seguirá con música parecida cuando termine la cola", "Similar music will keep playing when the queue ends")
                     )
                 }
                 itemsIndexed(suggestions, key = { _, item -> item.key }) { index, item ->
@@ -366,7 +367,7 @@ private fun QueueRow(
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Text(
-                    "Remove",
+                    tr("Quitar", "Remove"),
                     color = Color.White,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -449,7 +450,7 @@ private fun QueueRow(
                 ) {
                     Icon(
                         Icons.Filled.Menu,
-                        contentDescription = "Reorder",
+                        contentDescription = tr("Reordenar", "Reorder"),
                         tint = Color.White.copy(alpha = 0.45f),
                         modifier = Modifier.size(22.dp)
                     )

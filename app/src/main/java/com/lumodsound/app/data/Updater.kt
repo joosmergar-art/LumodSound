@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -50,7 +51,7 @@ object Updater {
                 update = found
                 visible = true
             } else if (manual) {
-                val message = if (result.isFailure) "Couldn't check" else "You already have the latest version"
+                val message = if (result.isFailure) tr("No se pudo comprobar", "Couldn't check for updates") else tr("Ya tienes la última versión", "You're on the latest version")
                 Toast.makeText(app, message, Toast.LENGTH_SHORT).show()
             }
         }
@@ -126,21 +127,21 @@ object Updater {
                     } finally {
                         c.disconnect()
                     }
-                    check(file.length() == target.size) { "Incomplete download" }
+                    check(file.length() == target.size) { tr("Descarga incompleta", "Incomplete download") }
                     file
                 }
             }
             progress = null
             result.onSuccess { apk = it; install(app) }
-                .onFailure { Toast.makeText(app, "Couldn't download the update", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(app, tr("No se pudo descargar la actualización", "Couldn't download the update"), Toast.LENGTH_SHORT).show() }
         }
     }
 
-    /** Si falta el permiso de instalar, abre su ajuste; al volver basta con tocar "Install". */
+    /** Si falta el permiso de instalar, abre su ajuste; al volver basta con tocar "Instalar". */
     fun install(context: Context) {
         val file = apk ?: return
         val intent = if (!context.packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(context, "Enable the permission and come back to install", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, tr("Activa el permiso y vuelve para instalar", "Enable the permission and come back to install"), Toast.LENGTH_LONG).show()
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
         } else {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

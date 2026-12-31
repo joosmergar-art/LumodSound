@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.player
 
+import com.lumodsound.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -166,7 +167,7 @@ fun LyricsPanel(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            Toast.makeText(context, "Couldn't translate the lyrics", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr("No se pudo traducir la letra", "Couldn't translate the lyrics"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -253,7 +254,7 @@ fun LyricsPanel(
                     IconButton(onClick = onPickLanguage) {
                         Icon(
                             Icons.Rounded.Translate,
-                            contentDescription = "Translate lyrics",
+                            contentDescription = tr("Traducir letra", "Translate lyrics"),
                             tint = if (translateTo != null) Color.White else Muted
                         )
                     }
@@ -267,7 +268,7 @@ fun LyricsPanel(
                     }) {
                         Icon(
                             if (selecting) Icons.Rounded.Close else Icons.Outlined.Share,
-                            contentDescription = if (selecting) "Cancel selection" else "Share lyrics",
+                            contentDescription = if (selecting) tr("Cancelar selección", "Cancel selection") else tr("Compartir letra", "Share lyrics"),
                             tint = Color.White
                         )
                     }
@@ -288,9 +289,9 @@ fun LyricsPanel(
                     selecting = selecting, selected = selected,
                     onToggle = toggleLine, onLongPress = startSelectionAt, translation = translation
                 )
-                LyricsState.Instrumental -> CenterMessage("Instrumental ♪", null)
-                LyricsState.NotFound -> CenterMessage("No lyrics for this song", null)
-                LyricsState.Error -> CenterMessage("Couldn't load the lyrics", onRetry)
+                LyricsState.Instrumental -> CenterMessage(tr("Instrumental ♪", "Instrumental ♪"), null)
+                LyricsState.NotFound -> CenterMessage(tr("No hay letra para esta canción", "No lyrics for this song"), null)
+                LyricsState.Error -> CenterMessage(tr("No se pudo cargar la letra", "Couldn't load the lyrics"), onRetry)
             }
         }
 
@@ -301,8 +302,8 @@ fun LyricsPanel(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 val pill = when {
-                    showLimitHint -> "Maximum $MaxShareLines lines"
-                    selected.isEmpty() -> "Tap up to $MaxShareLines lyric lines"
+                    showLimitHint -> tr("Máximo $MaxShareLines líneas", "Maximum $MaxShareLines lines")
+                    selected.isEmpty() -> tr("Toca hasta $MaxShareLines líneas de la letra", "Tap up to $MaxShareLines lines of the lyrics")
                     else -> null
                 }
                 if (pill != null) {
@@ -332,7 +333,7 @@ fun LyricsPanel(
                     ),
                     contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)
                 ) {
-                    Text("Continue (${selected.size}/$MaxShareLines)", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("Continuar (${selected.size}/$MaxShareLines)", "Continue (${selected.size}/$MaxShareLines)"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -418,7 +419,7 @@ private fun CenterMessage(text: String, onRetry: (() -> Unit)?) {
                     containerColor = Color.White.copy(alpha = 0.2f),
                     contentColor = Color.White
                 )
-            ) { Text("Retry") }
+            ) { Text(tr("Reintentar", "Retry")) }
         }
     }
 }
@@ -894,7 +895,7 @@ private fun PlainLyrics(
     ) {
         item {
             Text(
-                "Unsynced lyrics",
+                tr("Letra sin sincronizar", "Unsynced lyrics"),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Muted,

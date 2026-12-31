@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.app.Activity
 import android.os.Bundle
 import android.os.Handler
@@ -21,15 +22,15 @@ class DiscordOAuthActivity : Activity() {
             DiscordStore.get(app).takePending()
             toast(
                 when {
-                    uri == null -> "Discord didn't return a response"
+                    uri == null -> tr("Discord no devolvió ninguna respuesta", "Discord didn't return a response")
                     error != null -> "Discord: $error" + (description?.let { " ($it)" } ?: "")
-                    else -> "Discord didn't return the code: ${uri.toString().take(120)}"
+                    else -> tr("Discord no devolvió el código: ${uri.toString().take(120)}", "Discord didn't return the code: ${uri.toString().take(120)}")
                 }
             )
         } else {
             Thread {
                 val failure = DiscordAuth.complete(app, code, state)
-                toast(failure ?: "Discord connected")
+                toast(failure ?: tr("Discord conectado", "Discord connected"))
             }.start()
         }
         finish()

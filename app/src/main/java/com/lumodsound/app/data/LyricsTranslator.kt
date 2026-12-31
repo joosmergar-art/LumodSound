@@ -1,5 +1,7 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.AppLanguage
+import com.lumodsound.app.tr
 import android.content.Context
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -14,12 +16,13 @@ import kotlinx.coroutines.tasks.await
 object LyricsTranslator {
     private val cache = HashMap<String, List<String>>()
 
-    val languages: List<Pair<String, String>> by lazy {
-        val es = Locale("es")
-        TranslateLanguage.getAllLanguages()
-            .map { code -> code to Locale(code).getDisplayLanguage(es).replaceFirstChar { it.uppercase() } }
-            .sortedBy { it.second }
-    }
+    val languages: List<Pair<String, String>>
+        get() {
+            val ui = AppLanguage.locale
+            return TranslateLanguage.getAllLanguages()
+                .map { code -> code to Locale(code).getDisplayLanguage(ui).replaceFirstChar { it.uppercase() } }
+                .sortedBy { it.second }
+        }
 
     private fun prefs(c: Context) = c.getSharedPreferences("lyrics_translation", Context.MODE_PRIVATE)
     fun savedLanguage(c: Context): String? = prefs(c).getString("lang", null)
@@ -46,7 +49,7 @@ object LyricsTranslator {
         } finally {
             identifier.close()
         }
-        val source = TranslateLanguage.fromLanguageTag(tag) ?: error("Couldn't detect the lyrics language")
+        val source = TranslateLanguage.fromLanguageTag(tag) ?: error(tr("No se reconoce el idioma de la letra", "Can't identify the language of the lyrics"))
         if (source == target) return null
         val translator = Translation.getClient(
             TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()

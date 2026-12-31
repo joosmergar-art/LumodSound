@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.local
 
+import com.lumodsound.app.tr
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -134,8 +135,8 @@ fun LocalMusicScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            if (denied) "Without permission I can't read the music on your phone. You can grant it in the app settings."
-                            else "To show the music on your phone I need access to your audio files.",
+                            if (denied) tr("Sin permiso no puedo leer la música del teléfono. Puedes dárselo en los ajustes de la app.", "Without permission I can't read the music on your phone. You can grant it in the app's system settings.")
+                            else tr("Para mostrar la música de tu teléfono necesito acceso a tus archivos de audio.", "To show the music on your phone I need access to your audio files."),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -143,7 +144,7 @@ fun LocalMusicScreen(
                         Button(
                             onClick = { launcher.launch(LocalMusic.permission()) },
                             colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-                        ) { Text("Allow access") }
+                        ) { Text(tr("Permitir acceso", "Allow access")) }
                     }
                 }
 
@@ -155,7 +156,7 @@ fun LocalMusicScreen(
 
                 tracks.isEmpty() -> item(key = "empty") {
                     Text(
-                        "No music found on this phone.",
+                        tr("No encontré música en este teléfono.", "No music found on this phone."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(32.dp)
@@ -176,7 +177,7 @@ fun LocalMusicScreen(
                     item(key = "footer") {
                         val minutes = tracks.sumOf { it.durationSec } / 60
                         Text(
-                            "${tracks.size} songs" + if (minutes > 0) " · $minutes min" else "",
+                            tr("${tracks.size} canciones", "${tracks.size} songs") + if (minutes > 0) " · $minutes min" else "",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
@@ -246,7 +247,7 @@ private fun Header(
             }
             Spacer(Modifier.height(18.dp))
             Text(
-                "Local music",
+                tr("Música local", "Local music"),
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
                 fontWeight = FontWeight.Bold,
@@ -256,7 +257,7 @@ private fun Header(
                 modifier = Modifier.fadeSlideIn(delayMs = 80)
             )
             Text(
-                "On this phone",
+                tr("En este teléfono", "On this phone"),
                 fontSize = 20.sp,
                 color = AccentRed,
                 maxLines = 1,
@@ -271,13 +272,13 @@ private fun Header(
                 ) {
                     GlassPillButton(
                         icon = Icons.Rounded.PlayArrow,
-                        label = "Play",
+                        label = tr("Reproducir", "Play"),
                         onClick = { onPlay(tracks.first(), tracks) }
                     )
                     Spacer(Modifier.width(12.dp))
                     GlassCircleButton(
                         icon = Icons.Rounded.Shuffle,
-                        contentDescription = "Shuffle",
+                        contentDescription = tr("Aleatorio", "Shuffle"),
                         size = 48.dp,
                         onClick = {
                             val mixed = tracks.shuffled()
@@ -290,7 +291,7 @@ private fun Header(
 
         GlassCircleButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = "Back",
+            contentDescription = tr("Atrás", "Back"),
             modifier = Modifier.statusBarsPadding().padding(12.dp),
             size = 42.dp,
             onClick = onBack

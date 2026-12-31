@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -50,8 +51,8 @@ object DiscordAuth {
     /** Cambia el código por los tokens y deja la cuenta conectada. Devuelve un mensaje de error, o null si salió bien. */
     fun complete(context: Context, code: String, state: String?): String? {
         val store = DiscordStore.get(context)
-        val pending = store.takePending() ?: return "No sign-in was in progress"
-        if (state != pending.state) return "Invalid response from Discord"
+        val pending = store.takePending() ?: return tr("No había un inicio de sesión en curso", "There was no sign-in in progress")
+        if (state != pending.state) return tr("Respuesta de Discord no válida", "Invalid response from Discord")
 
         val (status, json) = post(
             pending.clientId,
@@ -64,10 +65,10 @@ object DiscordAuth {
             val reason = json?.optString("error_description")?.takeIf { it.isNotBlank() }
                 ?: json?.optString("error")?.takeIf { it.isNotBlank() }
                 ?: "HTTP $status"
-            return "Discord rejected the sign-in: $reason"
+            return tr("Discord rechazó el inicio de sesión: $reason", "Discord rejected the sign-in: $reason")
         }
         val access = json.optString("access_token")
-        if (access.isBlank()) return "Discord didn't return the access token"
+        if (access.isBlank()) return tr("Discord no devolvió el token de acceso", "Discord didn't return the access token")
 
         val profile = DiscordApi.fetchProfile("Bearer $access")
         store.connect(access, json.optString("refresh_token").ifBlank { null }, json.optLong("expires_in", 604800), profile)
