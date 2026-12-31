@@ -205,10 +205,6 @@ fun SettingsScreen(
                 LanguageSegmented(selected = AppLanguage.mode, onSelect = onLanguage)
             }
         }
-        SettingsFootnote(tr(
-            "Sistema usa español si tu teléfono está en español y, si no, inglés.",
-            "System uses Spanish if your phone is in Spanish, and English otherwise."
-        ))
 
         SettingsGroup(title = tr("Reproducción", "Playback"), delayMs = 120) {
             SettingsToggleRow(
