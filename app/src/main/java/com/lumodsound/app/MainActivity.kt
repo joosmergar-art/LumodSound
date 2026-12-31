@@ -14,6 +14,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
 import androidx.compose.runtime.DisposableEffect
 import com.lumodsound.app.data.DataSaver
+import com.lumodsound.app.data.Updater
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.lumodsound.app.ui.components.blurBehindSheet
+import com.lumodsound.app.ui.settings.UpdateSheet
 import com.lumodsound.app.ui.AppRoot
 import com.lumodsound.app.ui.theme.LumodSoundTheme
 import com.lumodsound.app.ui.theme.ThemeState
@@ -41,6 +47,7 @@ class MainActivity : ComponentActivity() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        Updater.check(this)
         setContent {
             // Los iconos de las barras del sistema siguen el modo de la app (no solo el del teléfono)
             val dark = isAppDark()
@@ -55,7 +62,10 @@ class MainActivity : ComponentActivity() {
                 onDispose { }
             }
             LumodSoundTheme {
-                AppRoot(vm)
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().blurBehindSheet(Updater.visible)) { AppRoot(vm) }
+                    UpdateSheet()
+                }
             }
         }
     }

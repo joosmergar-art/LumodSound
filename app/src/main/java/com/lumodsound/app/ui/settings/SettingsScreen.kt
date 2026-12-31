@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -276,6 +277,14 @@ fun SettingsScreen(
                 tint = Color(0xFF636366),
                 title = "Versión",
                 value = versionName(context)
+            )
+            GroupDivider()
+            SettingsRow(
+                icon = Icons.Rounded.SystemUpdate,
+                tint = Color(0xFF34C759),
+                title = "Buscar actualizaciones",
+                chevron = true,
+                onClick = { com.lumodsound.app.data.Updater.check(context, manual = true) }
             )
         }
     }

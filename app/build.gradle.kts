@@ -8,6 +8,10 @@ plugins {
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 // Ruta del keystore; solo existe cuando el workflow lo prepara
 val keystorePath = System.getenv("KEYSTORE_FILE")
+// Al compilar un tag (v1.0.4) la versión de la app es la del tag; GitHub dice además cuál es el repositorio
+val tagVersion = System.getenv("GITHUB_REF_NAME")
+    ?.takeIf { System.getenv("GITHUB_REF_TYPE") == "tag" }?.removePrefix("v")
+val githubRepo = System.getenv("GITHUB_REPOSITORY") ?: ""
 
 android {
     namespace = "com.lumodsound.app"
@@ -18,7 +22,8 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = tagVersion ?: "0.1.$buildNumber"
+        buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
     }
 
     signingConfigs {
@@ -56,6 +61,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
