@@ -54,5 +54,7 @@ LumodSound is built with and grateful to the following open-source projects and 
 - [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines), used for asynchronous work.
 - [Google ML Kit](https://developers.google.com/ml-kit), used for language identification and on-device lyric translation.
 - The [Inter font](https://github.com/rsms/inter), used in the interface and distributed under the [SIL Open Font License](https://github.com/rsms/inter/blob/master/LICENSE.txt).
+- https://lrclib.net/ & https://betterlyrics.org/
+- Open source font providers
 
 Please see each project's repository and license for complete attribution and terms.
