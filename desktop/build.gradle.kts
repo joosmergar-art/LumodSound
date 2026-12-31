@@ -17,7 +17,7 @@ val syncShared by tasks.registering(Sync::class) {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
     sourceSets["main"].kotlin.srcDir(layout.buildDirectory.dir("shared"))
 }
 tasks.named("compileKotlin") { dependsOn(syncShared) }
@@ -41,7 +41,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "LumodSound"
-            packageVersion = "1.0.0"
+            packageVersion = "1.0.1"
             description = "LumodSound for Windows (beta)"
             includeAllModules = true
             // VLC is copied here by the workflow and shipped inside the app

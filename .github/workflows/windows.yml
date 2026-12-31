@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -80,6 +80,26 @@ jobs:
           Write-Host "::notice title=Window::processes=$count title='$title'"
           Stop-Process -Name LumodSound -Force -ErrorAction SilentlyContinue
           if ($title -notlike "LumodSound*") { exit 1 }
+
+      # Same steps as a user: run the installer and open the installed app
+      - name: Install and open
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem desktop\build\compose\binaries\main\exe\*.exe | Select-Object -First 1).FullName
+          Start-Process $exe -ArgumentList "/quiet" -Wait
+          $app = "$env:LOCALAPPDATA\LumodSound\LumodSound.exe"
+          if (-not (Test-Path $app)) { Write-Host "::error::The installer did not create $app"; exit 1 }
+          Start-Process $app
+          $title = $null
+          for ($i = 0; $i -lt 30 -and -not $title; $i++) {
+            Start-Sleep 2
+            $title = Get-Process LumodSound -ErrorAction SilentlyContinue |
+              Where-Object { $_.MainWindowTitle } | Select-Object -First 1 -ExpandProperty MainWindowTitle
+          }
+          Start-Sleep 5
+          Get-Content "$env:LOCALAPPDATA\LumodSound\startup.log" | ForEach-Object { Write-Host "::notice title=Installed app::$_" }
+          Stop-Process -Name LumodSound -Force -ErrorAction SilentlyContinue
+          if ($title -notlike "LumodSound*") { Write-Host "::error::No window"; exit 1 }
 
       # Pre-release, never "latest": the Android updater reads the latest release and expects an APK there
       - name: Publish the installer
