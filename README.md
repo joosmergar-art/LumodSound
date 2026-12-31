@@ -41,3 +41,18 @@ The workflow in `.github/workflows/build.yml` builds the debug APK with Java 17,
 LumodSound is free software licensed under the [GNU General Public License v3.0 or later](LICENSE).
 
 Third-party libraries, fonts, services, and content remain subject to their own licenses and terms.
+
+## Acknowledgments
+
+LumodSound is built with and grateful to the following open-source projects and services:
+
+- [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), used to search YouTube Music and resolve audio streams without an API key. NewPipeExtractor is licensed under the [GPL-3.0](https://github.com/TeamNewPipe/NewPipeExtractor/blob/dev/LICENSE).
+- [Jetpack Compose](https://developer.android.com/jetpack/compose) and [Material 3](https://m3.material.io/), used to build the user interface.
+- [AndroidX Media3](https://github.com/androidx/media), used for audio playback, media sessions, and data sources.
+- [OkHttp](https://github.com/square/okhttp), used for HTTP networking.
+- [Coil](https://github.com/coil-kt/coil), used to load and display artwork.
+- [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines), used for asynchronous work.
+- [Google ML Kit](https://developers.google.com/ml-kit), used for language identification and on-device lyric translation.
+- The [Inter font](https://github.com/rsms/inter), used in the interface and distributed under the [SIL Open Font License](https://github.com/rsms/inter/blob/master/LICENSE.txt).
+
+Please see each project's repository and license for complete attribution and terms.
