@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui
 
+import com.lumodsound.app.tr
 import androidx.compose.runtime.rememberUpdatedState
 import com.lumodsound.app.ui.player.OfficialCanvas
 import com.lumodsound.app.ui.player.LocalOfficialCanvas
@@ -103,11 +104,13 @@ import com.lumodsound.app.ui.theme.LocalLumodSoundExtras
 import com.lumodsound.app.ui.theme.isAppDark
 import kotlinx.coroutines.launch
 
-enum class Tab(val label: String, val icon: ImageVector) {
-    Home("Home", Icons.Rounded.Home),
-    New("New", Icons.Rounded.GridView),
-    Library("Library", Icons.Rounded.LibraryMusic),
-    Search("Search", Icons.Rounded.Search)
+enum class Tab(private val es: String, private val en: String, val icon: ImageVector) {
+    Home("Inicio", "Home", Icons.Rounded.Home),
+    New("Novedades", "New", Icons.Rounded.GridView),
+    Library("Biblioteca", "Library", Icons.Rounded.LibraryMusic),
+    Search("Buscar", "Search", Icons.Rounded.Search);
+
+    val label: String get() = tr(es, en)
 }
 
 @Composable
@@ -285,7 +288,7 @@ fun AppRoot(vm: MusicViewModel) {
                 Tab.New -> {
                     LaunchedEffect(Unit) { vm.loadNews() }
                     HomeScreen(
-                        title = "New",
+                        title = tr("Novedades", "New"),
                         sections = news.sections,
                         loading = news.sections.isEmpty() && !news.failed,
                         currentId = current?.id,
@@ -334,7 +337,7 @@ fun AppRoot(vm: MusicViewModel) {
                 )
                 else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "${tab.label}: coming soon",
+                        tr("${tab.label}: próximamente", "${tab.label}: coming soon"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -435,6 +438,7 @@ fun AppRoot(vm: MusicViewModel) {
                     autoplay = autoplay,
                     crossfadeSeconds = vm.crossfadeSeconds.collectAsStateWithLifecycle().value,
                     onCrossfade = vm::cycleCrossfade,
+                    onLanguage = vm::setLanguage,
                     onAutoplay = vm::toggleAutoplay,
                     onSpotify = { spotifyOpen = true },
                     onDiscord = { discordOpen = true },
@@ -616,7 +620,7 @@ fun AppRoot(vm: MusicViewModel) {
                 lyrics = lyrics,
                 onLoadLyrics = { vm.loadLyrics(it) },
                 onRetryLyrics = vm::retryLyrics,
-                // "Watch video" del reproductor grande: el vídeo oficial ocupa el lugar del canvas de Spotify
+                // "Ver video" del reproductor grande: el vídeo oficial ocupa el lugar del canvas de Spotify
                 canvasUrl = videoCanvas?.takeIf { it.trackId == track.id }?.video?.videoUrl ?: canvasUrl,
                 progress = { progress.value },
                 miniArt = miniArt,
@@ -657,7 +661,7 @@ fun AppRoot(vm: MusicViewModel) {
                 onSpDc = { spDc ->
                     spotifyLoginOpen = false
                     if (spotifyStore.saveSpDc(spDc)) {
-                        spotifyStore.setLastResult("Checking session…")
+                        spotifyStore.setLastResult(tr("Verificando la sesión…", "Checking session…"))
                         scope.launch {
                             val result = SpotifyService.get(appContext).verifySession()
                             spotifyStore.setLastResult(result)

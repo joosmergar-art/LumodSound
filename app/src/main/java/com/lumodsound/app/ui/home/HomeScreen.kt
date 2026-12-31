@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.home
 
+import com.lumodsound.app.tr
 import com.lumodsound.app.ui.components.VideoRow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -73,7 +74,7 @@ fun HomeScreen(
     onPlay: (Track, List<Track>) -> Unit,
     onRetry: () -> Unit,
     contentPadding: PaddingValues,
-    title: String = "Home",
+    title: String = tr("Inicio", "Home"),
     onProfile: () -> Unit = {}
 ) {
     LazyColumn(
@@ -118,7 +119,7 @@ private fun HomeHeader(title: String, onProfile: () -> Unit) {
         Box(Modifier.size(44.dp).pressClickable(onProfile), contentAlignment = Alignment.Center) {
             Icon(
                 Icons.Rounded.AccountCircle,
-                contentDescription = "Profile and settings",
+                contentDescription = tr("Perfil y configuración", "Profile and settings"),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                 modifier = Modifier.size(34.dp)
             )
@@ -261,7 +262,7 @@ private fun PlayBubble(playing: Boolean, modifier: Modifier = Modifier) {
         } else {
             Icon(
                 Icons.Rounded.PlayArrow,
-                contentDescription = "Play",
+                contentDescription = tr("Reproducir", "Play"),
                 tint = Color.Black,
                 modifier = Modifier.size(26.dp)
             )
@@ -493,10 +494,10 @@ private fun EmptyState(onRetry: () -> Unit) {
             .padding(top = 120.dp, start = 32.dp, end = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Couldn't load music", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(tr("No se pudo cargar la música", "Couldn't load music"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Check your connection and try again.",
+            tr("Revisa tu conexión e inténtalo otra vez.", "Check your connection and try again."),
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -504,6 +505,6 @@ private fun EmptyState(onRetry: () -> Unit) {
         Button(
             onClick = onRetry,
             colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-        ) { Text("Retry") }
+        ) { Text(tr("Reintentar", "Retry")) }
     }
 }

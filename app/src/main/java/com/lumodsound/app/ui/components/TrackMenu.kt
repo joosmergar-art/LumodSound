@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.components
 
+import com.lumodsound.app.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +89,7 @@ class TrackActions(
     val openVideo: (Track) -> Unit = {},
     /** Pone o quita el vídeo oficial como canvas del reproductor grande. */
     val toggleVideoCanvas: (Track) -> Unit = {},
-    /** Canción cuyo vídeo canvas está activo (para mostrar "Remove video" en su menú). */
+    /** Canción cuyo vídeo canvas está activo (para mostrar "Quitar video" en su menú). */
     val videoCanvasId: String? = null,
     val videoAudio: Boolean = false,
     val toggleVideoAudio: () -> Unit = {}
@@ -125,9 +126,9 @@ private class MenuPositionProvider(private val gapPx: Int, private val marginPx:
 fun TrackMenuButton(
     track: Track,
     modifier: Modifier = Modifier,
-    /** false = sin "Play next" ni "Add to queue" (por ejemplo, en el reproductor grande). */
+    /** false = sin "Reproducir a continuación" ni "Agregar a la cola" (por ejemplo, en el reproductor grande). */
     showQueueActions: Boolean = true,
-    /** true = con "Watch video" (el reproductor grande): abre el vídeo oficial de la canción. */
+    /** true = con "Ver video" (el reproductor grande): abre el vídeo oficial de la canción. */
     showVideoAction: Boolean = false,
     triggerSize: Dp = 40.dp,
     /** Aspecto propio de los tres puntitos; si es null se dibuja el icono gris de las listas. */
@@ -135,7 +136,7 @@ fun TrackMenuButton(
 ) {
     // Estado de la animación: la ventana sigue viva mientras se reproduce la salida
     val visible = remember { MutableTransitionState(false) }
-    // Hoja "Info" de la canción (género, año, álbum...)
+    // Hoja "Información" de la canción (género, año, álbum...)
     var infoOpen by remember { mutableStateOf(false) }
     val actions = LocalTrackActions.current
     val context = LocalContext.current
@@ -158,7 +159,7 @@ fun TrackMenuButton(
             } else {
                 Icon(
                     Icons.Rounded.MoreHoriz,
-                    contentDescription = "More",
+                    contentDescription = tr("Más", "More"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp)
                 )
@@ -202,10 +203,10 @@ fun TrackMenuButton(
                         ) {
                             val close = { visible.targetState = false }
                             if (showQueueActions) {
-                                MenuRow(Icons.Outlined.SkipNext, "Play next") {
+                                MenuRow(Icons.Outlined.SkipNext, tr("Reproducir a continuación", "Play next")) {
                                     close(); actions.playNext(track)
                                 }
-                                MenuRow(Icons.Outlined.Add, "Add to queue") {
+                                MenuRow(Icons.Outlined.Add, tr("Agregar a la cola", "Add to queue")) {
                                     close(); actions.addToQueue(track)
                                 }
                                 MenuDivider()
@@ -214,14 +215,14 @@ fun TrackMenuButton(
                                 val canvasOn = actions.videoCanvasId == track.id
                                 MenuRow(
                                     if (canvasOn) Icons.Outlined.VideocamOff else Icons.Outlined.OndemandVideo,
-                                    if (canvasOn) "Remove video" else "Watch video"
+                                    if (canvasOn) tr("Quitar video", "Remove video") else tr("Ver video", "Watch video")
                                 ) {
                                     close(); actions.openVideo(track)
                                 }
                                 if (canvasOn) {
                                     MenuRow(
                                         if (actions.videoAudio) Icons.Outlined.MusicNote else Icons.Outlined.VolumeUp,
-                                        if (actions.videoAudio) "Use song audio" else "Use video audio"
+                                        if (actions.videoAudio) tr("Usar audio de la canción", "Use song audio") else tr("Usar audio del video", "Use video audio")
                                     ) {
                                         close(); actions.toggleVideoAudio()
                                     }
@@ -230,13 +231,13 @@ fun TrackMenuButton(
                             MenuRow(Icons.Outlined.PersonOutline, track.artist) {
                                 close(); actions.openArtist(track.artist)
                             }
-                            MenuRow(Icons.Outlined.Album, "Go to album") {
+                            MenuRow(Icons.Outlined.Album, tr("Ir al álbum", "Go to album")) {
                                 close(); actions.openAlbum(track)
                             }
-                            MenuRow(Icons.Outlined.ContentCopy, "Copy link") {
+                            MenuRow(Icons.Outlined.ContentCopy, tr("Copiar enlace", "Copy link")) {
                                 close(); clipboard.setText(AnnotatedString(track.url))
                             }
-                            MenuRow(Icons.Outlined.Share, "Share") {
+                            MenuRow(Icons.Outlined.Share, tr("Compartir", "Share")) {
                                 close()
                                 val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -250,24 +251,24 @@ fun TrackMenuButton(
                             if (!track.isLocal && !track.isCollection) {
                                 val downloads by Downloads.states.collectAsStateWithLifecycle()
                                 when (downloads[track.id]) {
-                                    Downloads.DONE -> MenuRow(Icons.Outlined.DownloadDone, "Remove download") {
+                                    Downloads.DONE -> MenuRow(Icons.Outlined.DownloadDone, tr("Quitar descarga", "Remove download")) {
                                         close(); Downloads.remove(context, track.id)
                                     }
-                                    Downloads.IN_PROGRESS -> MenuRow(Icons.Outlined.Downloading, "Cancel download") {
+                                    Downloads.IN_PROGRESS -> MenuRow(Icons.Outlined.Downloading, tr("Cancelar descarga", "Cancel download")) {
                                         close(); Downloads.remove(context, track.id)
                                     }
-                                    else -> MenuRow(Icons.Outlined.Download, "Download") {
+                                    else -> MenuRow(Icons.Outlined.Download, tr("Descargar", "Download")) {
                                         close(); Downloads.download(context, track)
                                     }
                                 }
                             }
-                            MenuRow(Icons.Outlined.Info, "Info") {
+                            MenuRow(Icons.Outlined.Info, tr("Información", "Info")) {
                                 close(); infoOpen = true
                             }
                             MenuDivider()
                             MenuRow(
                                 if (isLiked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
-                                if (isLiked) "Remove from Favorites" else "Add to Favorites"
+                                if (isLiked) tr("Quitar de Favoritos", "Remove from Favorites") else tr("Agregar a Favoritos", "Add to Favorites")
                             ) { close(); actions.toggleLike(track) }
                         }
                     }

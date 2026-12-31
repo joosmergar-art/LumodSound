@@ -1,19 +1,22 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
 /** Categorías del menú de la Biblioteca. */
-enum class LibraryCategory(val label: String) {
-    Playlists("Playlists"),
-    Artists("Artists"),
-    Albums("Albums"),
-    Songs("Songs"),
-    Local("Local music"),
-    Videos("Music videos"),
-    Downloads("Downloads"),
-    Cache("Cache")
+enum class LibraryCategory(private val es: String, private val en: String) {
+    Playlists("Playlists", "Playlists"),
+    Artists("Artistas", "Artists"),
+    Albums("Álbumes", "Albums"),
+    Songs("Canciones", "Songs"),
+    Local("Música local", "Local music"),
+    Videos("Videos musicales", "Music videos"),
+    Downloads("Descargas", "Downloads"),
+    Cache("Caché", "Cache");
+
+    val label: String get() = tr(es, en)
 }
 
 /** Una categoría con su estado en el menú: visible u oculta (el orden es el de la lista). */

@@ -10,4 +10,10 @@ import androidx.lifecycle.ViewModelStoreOwner
  */
 class LumodApp : Application(), ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
+
+    // Antes que cualquier pantalla o servicio, para que todo salga ya en el idioma elegido
+    override fun onCreate() {
+        super.onCreate()
+        AppLanguage.init(this)
+    }
 }

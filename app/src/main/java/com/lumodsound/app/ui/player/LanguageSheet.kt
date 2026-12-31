@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.player
 
+import com.lumodsound.app.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,11 +26,11 @@ import com.lumodsound.app.ui.components.GlassSheet
 internal fun LanguageSheet(visible: Boolean, selected: String?, onSelect: (String?) -> Unit, onDismiss: () -> Unit) {
     GlassSheet(visible = visible, onDismiss = onDismiss) {
         val color = MaterialTheme.colorScheme.onSurface
-        Text("Translate lyrics", color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+        Text(tr("Traducir letra", "Translate lyrics"), color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 14.dp))
-        Text("Translated by Google", color = color.copy(alpha = 0.6f), fontSize = 12.sp,
+        Text(tr("Traducido por Google", "Translated by Google"), color = color.copy(alpha = 0.6f), fontSize = 12.sp,
             modifier = Modifier.padding(bottom = 8.dp))
-        val options = listOf<Pair<String?, String>>(null to "No translation") + LyricsTranslator.languages
+        val options = listOf<Pair<String?, String>>(null to tr("Sin traducción", "No translation")) + LyricsTranslator.languages
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
             items(options) { (code, name) ->
                 Row(
@@ -37,7 +38,7 @@ internal fun LanguageSheet(visible: Boolean, selected: String?, onSelect: (Strin
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(name, color = color, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    if (code == selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = color)
+                    if (code == selected) Icon(Icons.Rounded.Check, contentDescription = tr("Seleccionado", "Selected"), tint = color)
                 }
             }
         }

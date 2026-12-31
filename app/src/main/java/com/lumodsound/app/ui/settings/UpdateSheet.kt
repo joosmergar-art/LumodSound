@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.settings
 
+import com.lumodsound.app.tr
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,11 +29,11 @@ fun UpdateSheet() {
     GlassSheet(visible = Updater.visible && update != null, onDismiss = { Updater.visible = false }) {
         val color = MaterialTheme.colorScheme.onSurface
         Spacer(Modifier.height(18.dp))
-        Text("New version ${update?.version.orEmpty()}", color = color, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(tr("Nueva versión ${update?.version.orEmpty()}", "New version ${update?.version.orEmpty()}"), color = color, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
             Text(
-                update?.notes?.ifBlank { null } ?: "No notes for this version.",
+                update?.notes?.ifBlank { null } ?: tr("Sin notas en esta versión.", "No notes for this version."),
                 color = color.copy(alpha = 0.8f), fontSize = 15.sp, lineHeight = 21.sp
             )
         }
@@ -41,14 +42,14 @@ fun UpdateSheet() {
         if (progress != null) {
             LinearProgressIndicator(progress = { progress }, color = AccentRed, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
-            Text("Downloading ${(progress * 100).toInt()}%", color = color, fontSize = 14.sp)
+            Text(tr("Descargando ${(progress * 100).toInt()} %", "Downloading ${(progress * 100).toInt()}%"), color = color, fontSize = 14.sp)
         } else {
             val ready = Updater.apk != null
-            LumodButton(text = if (ready) "Install" else "Update", kind = ButtonKind.Destructive) {
+            LumodButton(text = if (ready) tr("Instalar", "Install") else tr("Actualizar", "Update"), kind = ButtonKind.Destructive) {
                 if (ready) Updater.install(context) else Updater.download(context)
             }
         }
         Spacer(Modifier.height(10.dp))
-        LumodButton(text = "Later", kind = ButtonKind.Tinted) { Updater.visible = false }
+        LumodButton(text = tr("Más tarde", "Later"), kind = ButtonKind.Tinted) { Updater.visible = false }
     }
 }

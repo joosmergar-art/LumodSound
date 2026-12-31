@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.settings
 
+import com.lumodsound.app.tr
 import android.annotation.SuppressLint
 import android.webkit.CookieManager
 import android.webkit.WebView
@@ -75,12 +76,12 @@ fun GoogleLoginScreen(onCookie: (String) -> Unit, onClose: () -> Unit) {
             ) {
                 GlassCircleButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Close",
+                    contentDescription = tr("Cerrar", "Close"),
                     size = 42.dp,
                     onClick = onClose
                 )
                 Text(
-                    "Sign in with Google",
+                    tr("Iniciar sesión con Google", "Sign in with Google"),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 14.dp)

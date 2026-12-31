@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.components
 
+import com.lumodsound.app.tr
 import androidx.compose.material3.MaterialTheme
 import com.lumodsound.app.ui.theme.LocalLumodSoundExtras
 import androidx.compose.animation.AnimatedContent
@@ -130,7 +131,7 @@ fun MiniPlayer(
                     ) { playing ->
                         Icon(
                             if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (playing) "Pause" else "Play",
+                            contentDescription = if (playing) tr("Pausar", "Pause") else tr("Reproducir", "Play"),
                             tint = ink,
                             modifier = Modifier.size(28.dp)
                         )
@@ -151,7 +152,7 @@ fun MiniPlayer(
                 ) {
                     Icon(
                         Icons.Rounded.FastForward,
-                        contentDescription = "Next",
+                        contentDescription = tr("Siguiente", "Next"),
                         tint = ink,
                         modifier = Modifier.size(26.dp)
                     )

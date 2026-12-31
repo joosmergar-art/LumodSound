@@ -1,5 +1,9 @@
 package com.lumodsound.app.ui.settings
 
+import androidx.compose.material.icons.rounded.Language
+import com.lumodsound.app.LanguageMode
+import com.lumodsound.app.AppLanguage
+import com.lumodsound.app.tr
 import com.lumodsound.app.ui.theme.isAppDark
 import com.lumodsound.app.ui.theme.ThemeState
 import androidx.compose.material.icons.rounded.LightMode
@@ -82,6 +86,7 @@ fun SettingsScreen(
     autoplay: Boolean,
     crossfadeSeconds: Int,
     onCrossfade: () -> Unit,
+    onLanguage: (LanguageMode) -> Unit,
     onAutoplay: () -> Unit,
     onSpotify: () -> Unit,
     onDiscord: () -> Unit,
@@ -115,7 +120,7 @@ fun SettingsScreen(
 
     Box(modifier.fillMaxSize()) {
     SettingsScaffold(
-        title = "Settings",
+        title = tr("Configuración", "Settings"),
         subtitle = null,
         coverUrl = coverUrl,
         onBack = onBack,
@@ -124,17 +129,17 @@ fun SettingsScreen(
     ) {
         // Tarjeta de la cuenta
         ProfileCard(
-            name = "My music",
-            detail = if (googleConnected) "Google connected" else "Sign in with Google",
+            name = tr("Mi música", "My music"),
+            detail = if (googleConnected) tr("Google conectado", "Google connected") else tr("Iniciar sesión con Google", "Sign in with Google"),
             onClick = { if (googleConnected) confirmLogout = true else onGoogleLogin() }
         )
 
-        SettingsGroup(title = "Services", delayMs = 60) {
+        SettingsGroup(title = tr("Servicios", "Services"), delayMs = 60) {
             SettingsRow(
                 icon = Icons.Rounded.AccountCircle,
                 tint = Color(0xFF4285F4),
-                title = "Google account",
-                value = if (googleConnected) "Connected" else "Sign in",
+                title = tr("Cuenta de Google", "Google account"),
+                value = if (googleConnected) tr("Conectada", "Connected") else tr("Iniciar sesión", "Sign in"),
                 chevron = true,
                 onClick = { if (googleConnected) confirmLogout = true else onGoogleLogin() }
             )
@@ -144,9 +149,9 @@ fun SettingsScreen(
                 tint = SpotifyGreen,
                 title = "Spotify",
                 value = when {
-                    !spotify.connected -> "Not connected"
-                    spotify.lyrics || spotify.canvas -> "Connected"
-                    else -> "Off"
+                    !spotify.connected -> tr("No conectado", "Not connected")
+                    spotify.lyrics || spotify.canvas -> tr("Conectado", "Connected")
+                    else -> tr("Desactivado", "Off")
                 },
                 chevron = true,
                 onClick = onSpotify
@@ -157,9 +162,9 @@ fun SettingsScreen(
                 tint = DiscordBlurple,
                 title = "Discord",
                 value = when {
-                    !discord.connected -> "Not connected"
-                    discord.enabled -> discord.username ?: "On"
-                    else -> "Off"
+                    !discord.connected -> tr("No conectado", "Not connected")
+                    discord.enabled -> discord.username ?: tr("Activado", "On")
+                    else -> tr("Desactivado", "Off")
                 },
                 chevron = true,
                 onClick = onDiscord
@@ -168,32 +173,48 @@ fun SettingsScreen(
             SettingsRow(
                 icon = Icons.Rounded.Subtitles,
                 tint = Color(0xFFFF2D55),
-                title = "Lyrics",
-                value = "${lyricSources.enabled.size} proveedores",
+                title = tr("Letras", "Lyrics"),
+                value = tr("${lyricSources.enabled.size} proveedores", "${lyricSources.enabled.size} providers"),
                 chevron = true,
                 onClick = onLyrics
             )
         }
 
-        SettingsGroup(title = "Appearance", delayMs = 90) {
+        SettingsGroup(title = tr("Apariencia", "Appearance"), delayMs = 90) {
             val dark = isAppDark()
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconTile(if (dark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode, Color(0xFF5E5CE6))
                     Spacer(Modifier.width(14.dp))
-                    Text("Theme", fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text(tr("Tema", "Theme"), fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Spacer(Modifier.height(12.dp))
                 ThemeSegmented(selected = ThemeState.mode, onSelect = { ThemeState.set(context, it) })
             }
         }
-        SettingsFootnote("System follows your phone's light or dark mode.")
+        SettingsFootnote(tr("Sistema usa el modo claro u oscuro de tu teléfono.", "System follows your phone's light or dark mode."))
 
-        SettingsGroup(title = "Playback", delayMs = 120) {
+        SettingsGroup(title = tr("Idioma", "Language"), delayMs = 105) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(Icons.Rounded.Language, Color(0xFF0A84FF))
+                    Spacer(Modifier.width(14.dp))
+                    Text(tr("Idioma de la app", "App language"), fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+                }
+                Spacer(Modifier.height(12.dp))
+                LanguageSegmented(selected = AppLanguage.mode, onSelect = onLanguage)
+            }
+        }
+        SettingsFootnote(tr(
+            "Sistema usa español si tu teléfono está en español y, si no, inglés.",
+            "System uses Spanish if your phone is in Spanish, and English otherwise."
+        ))
+
+        SettingsGroup(title = tr("Reproducción", "Playback"), delayMs = 120) {
             SettingsToggleRow(
                 icon = Icons.Rounded.AllInclusive,
                 tint = AccentRed,
-                title = "Autoplay",
+                title = tr("Reproducción automática", "Autoplay"),
                 checked = autoplay,
                 onChange = { onAutoplay() }
             )
@@ -202,28 +223,28 @@ fun SettingsScreen(
                 icon = Icons.Rounded.MusicNote,
                 tint = Color(0xFF5E5CE6),
                 title = "Crossfade",
-                value = if (crossfadeSeconds == 0) "Off" else "$crossfadeSeconds s",
+                value = if (crossfadeSeconds == 0) tr("Desactivado", "Off") else "$crossfadeSeconds s",
                 onClick = onCrossfade
             )
         }
-        SettingsFootnote("Similar music keeps playing when the queue ends.")
+        SettingsFootnote(tr("Al terminar la cola sigue sonando música parecida.", "When the queue ends, similar music keeps playing."))
 
-        SettingsGroup(title = "Mobile data", delayMs = 135) {
+        SettingsGroup(title = tr("Datos móviles", "Mobile data"), delayMs = 135) {
             SettingsToggleRow(
                 icon = Icons.Rounded.DataSaverOn,
                 tint = Color(0xFF34C759),
-                title = "Data saver",
+                title = tr("Ahorro de datos", "Data saver"),
                 checked = com.lumodsound.app.data.DataSaver.enabled,
                 onChange = { com.lumodsound.app.data.DataSaver.set(context, it) }
             )
         }
-        SettingsFootnote("Lower quality audio (downloads too), no preloading of the next song, no Canvas and 360p videos.")
+        SettingsFootnote(tr("Audio de menor calidad (también al descargar), sin precargar la siguiente canción, sin Canvas y videos a 360p.", "Lower audio quality (including downloads), no preloading of the next song, no Canvas, and 360p videos."))
 
-        SettingsGroup(title = "Player", delayMs = 150) {
+        SettingsGroup(title = tr("Reproductor", "Player"), delayMs = 150) {
             SettingsToggleRow(
                 icon = Icons.Rounded.Image,
                 tint = Color(0xFFFF9F0A),
-                title = "Full cover",
+                title = tr("Portada completa", "Full-screen cover"),
                 checked = fullCover,
                 onChange = { playerStyleStore.setFullCover(it) }
             )
@@ -233,26 +254,26 @@ fun SettingsScreen(
                 SettingsToggleRow(
                     icon = Icons.Rounded.BlurOn,
                     tint = Color(0xFF5E5CE6),
-                    title = "Blur under controls",
+                    title = tr("Desenfoque bajo los controles", "Blur under controls"),
                     checked = videoBlur,
                     onChange = { playerStyleStore.setVideoBlur(it) }
                 )
             }
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            SettingsFootnote("The cover and video gradually blur under the controls. Turn it off if your phone feels slow.")
+            SettingsFootnote(tr("La portada y el vídeo se difuminan poco a poco por debajo de los controles. Desactívalo si notas el móvil lento.", "The cover and video gradually blur beneath the controls. Turn it off if your phone feels slow."))
         }
 
-        SettingsGroup(title = "Storage", delayMs = 180) {
+        SettingsGroup(title = tr("Almacenamiento", "Storage"), delayMs = 180) {
             SettingsRow(
                 icon = Icons.Rounded.Storage,
                 tint = Color(0xFF0A84FF),
-                title = "Cached audio",
+                title = tr("Audio en caché", "Cached audio"),
                 value = formatBytes(audioBytes)
             )
             GroupDivider()
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text("Cache size", fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr("Tamaño de la caché", "Cache size"), fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(12.dp))
                 CacheSizeSegmented(selected = cacheMb) { mb ->
                     cacheMb = mb
@@ -266,33 +287,33 @@ fun SettingsScreen(
             SettingsRow(
                 icon = Icons.Rounded.Videocam,
                 tint = Color(0xFFBF5AF2),
-                title = "Canvas videos",
+                title = tr("Videos de Canvas", "Canvas videos"),
                 value = formatBytes(canvasBytes)
             )
             GroupDivider()
             SettingsRow(
                 icon = Icons.Rounded.Delete,
                 tint = Color(0xFF636366),
-                title = "Clear caches",
+                title = tr("Borrar cachés", "Clear caches"),
                 destructive = true,
                 onClick = { confirmClear = true }
             )
         }
 
-        SettingsFootnote("When the limit is reached, the oldest cached songs are deleted. Downloads don't count.")
+        SettingsFootnote(tr("Al llegar al límite se borran las canciones más antiguas de la caché. Las descargas no cuentan.", "When the limit is reached, the oldest cached songs are deleted. Downloads don't count."))
 
-        SettingsGroup(title = "About", delayMs = 240) {
+        SettingsGroup(title = tr("Acerca de", "About"), delayMs = 240) {
             SettingsRow(
                 icon = Icons.Rounded.Info,
                 tint = Color(0xFF636366),
-                title = "Version",
+                title = tr("Versión", "Version"),
                 value = versionName(context)
             )
             GroupDivider()
             SettingsRow(
                 icon = Icons.Rounded.SystemUpdate,
                 tint = Color(0xFF34C759),
-                title = "Check for updates",
+                title = tr("Buscar actualizaciones", "Check for updates"),
                 chevron = true,
                 onClick = { com.lumodsound.app.data.Updater.check(context, manual = true) }
             )
@@ -301,38 +322,38 @@ fun SettingsScreen(
 
     GlassSheet(visible = confirmLogout, onDismiss = { confirmLogout = false }) {
         Spacer(Modifier.height(18.dp))
-        Text("Sign out of Google?", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Text(tr("¿Cerrar sesión de Google?", "Sign out of Google?"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Home and New will be shown without your YouTube Music account.",
+            tr("Inicio y Novedades volverán a mostrarse sin tu cuenta de YouTube Music.", "Home and New will be shown without your YouTube Music account again."),
             fontSize = 15.sp,
             lineHeight = 20.sp,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
         )
         Spacer(Modifier.height(20.dp))
-        LumodButton(text = "Sign out", kind = ButtonKind.Destructive) {
+        LumodButton(text = tr("Cerrar sesión", "Sign out"), kind = ButtonKind.Destructive) {
             confirmLogout = false
             onGoogleLogout()
         }
         Spacer(Modifier.height(10.dp))
-        LumodButton(text = "Cancel", kind = ButtonKind.Tinted) { confirmLogout = false }
+        LumodButton(text = tr("Cancelar", "Cancel"), kind = ButtonKind.Tinted) { confirmLogout = false }
     }
 
     // Hoja de cristal: lo de atrás se desenfoca y la hoja sube con resorte
     GlassSheet(visible = confirmClear, onDismiss = { confirmClear = false }) {
         Spacer(Modifier.height(18.dp))
-        Text("Clear caches?", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Text(tr("¿Borrar cachés?", "Clear caches?"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(8.dp))
         Text(
-            "${formatBytes(audioBytes + canvasBytes)} of cached audio and video will be deleted. You won't lose your music: it loads again when you play it.",
+            tr("Se borrarán ${formatBytes(audioBytes + canvasBytes)} de audio y videos de la caché. Tu música no se pierde: se vuelve a cargar al escucharla.", "${formatBytes(audioBytes + canvasBytes)} of cached audio and videos will be deleted. You won't lose your music: it loads again when you play it."),
             fontSize = 15.sp,
             lineHeight = 20.sp,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
         )
         Spacer(Modifier.height(20.dp))
-        LumodButton(text = "Clear caches", kind = ButtonKind.Destructive) {
+        LumodButton(text = tr("Borrar cachés", "Clear caches"), kind = ButtonKind.Destructive) {
             confirmClear = false
             scope.launch {
                 withContext(Dispatchers.IO) {
@@ -343,7 +364,7 @@ fun SettingsScreen(
             }
         }
         Spacer(Modifier.height(10.dp))
-        LumodButton(text = "Cancel", kind = ButtonKind.Tinted) { confirmClear = false }
+        LumodButton(text = tr("Cancelar", "Cancel"), kind = ButtonKind.Tinted) { confirmClear = false }
     }
     }
 }

@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.AppLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -8,10 +9,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/** Datos de una canción para la hoja "Info". Lo que no se encuentra queda en null. */
+/** Datos de una canción para la hoja "Información". Lo que no se encuentra queda en null. */
 data class SongInfo(
     val title: String,
     val artist: String,
@@ -26,7 +26,7 @@ data class SongInfo(
     val credits: List<Pair<String, String>> = emptyList(),
     /** Descripción del vídeo en YouTube (como la fuente "YouTube" del Acerca de de Mochy). */
     val description: String? = null,
-    /** Texto "About" de la canción (Wikipedia) con la página de donde sale. */
+    /** Texto "Acerca de" de la canción (Wikipedia) con la página de donde sale. */
     val about: String? = null,
     val aboutUrl: String? = null
 )
@@ -44,6 +44,9 @@ object SongInfoRepository {
         .build()
     private val cache = HashMap<String, SongInfo>()
 
+    // La ficha trae textos ya traducidos: se guarda una por idioma
+    private fun cacheKey(track: Track) = "${AppLanguage.locale.language}:${track.id}"
+
     private class ITunesHit(val album: String?, val genre: String?, val year: String?, val durationSec: Long)
 
     /** Lo que ya se sabe sin red, para pintar la hoja al instante mientras llegan género, año y álbum. */
@@ -57,7 +60,7 @@ object SongInfoRepository {
     )
 
     suspend fun load(track: Track): SongInfo = withContext(Dispatchers.IO) {
-        synchronized(cache) { cache[track.id] }?.let { return@withContext it }
+        synchronized(cache) { cache[cacheKey(track)] }?.let { return@withContext it }
         val videoId = track.url.substringAfter("v=", "").substringBefore('&')
         // Canciones del teléfono o álbumes enteros no tienen ficha en YouTube Music
         val canYt = !track.isLocal && !track.isCollection && videoId.isNotBlank()
@@ -89,12 +92,12 @@ object SongInfoRepository {
             about = wiki?.first,
             aboutUrl = wiki?.second
         )
-        synchronized(cache) { cache[track.id] = info }
+        synchronized(cache) { cache[cacheKey(track)] = info }
         info
     }
 
     /**
-     * "About" la canción: el resumen de su artículo de Wikipedia (texto y enlace), como la fuente Wikipedia de
+     * "Acerca de" la canción: el resumen de su artículo de Wikipedia (texto y enlace), como la fuente Wikipedia de
      * Mochy. Solo se acepta un artículo cuyo título contiene el de la canción y cuyo texto nombra al artista.
      */
     private fun wikipedia(track: Track): Pair<String, String>? {
@@ -102,7 +105,7 @@ object SongInfoRepository {
         val wantTitle = norm(track.title)
         val wantArtist = norm(track.artist.split(",", "&", " x ", " feat", " ft.").first())
         if (wantTitle.isEmpty()) return null
-        val langs = listOf(Locale.getDefault().language.takeIf { it.length == 2 } ?: "en", "en").distinct()
+        val langs = listOf(AppLanguage.locale.language.takeIf { it.length == 2 } ?: "en", "en").distinct()
         for (lang in langs) {
             val search = "https://$lang.wikipedia.org/w/api.php?action=query&list=search&format=json&utf8=1&srlimit=5" +
                 "&srsearch=" + URLEncoder.encode("${track.title} ${track.artist} song", "UTF-8")
@@ -139,7 +142,7 @@ object SongInfoRepository {
     private fun prettyDate(iso: String): String = runCatching {
         java.time.LocalDate.parse(iso).format(
             java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG)
-                .withLocale(Locale.getDefault())
+                .withLocale(AppLanguage.locale)
         )
     }.getOrDefault(iso)
 
@@ -149,7 +152,7 @@ object SongInfoRepository {
     private fun itunes(track: Track): ITunesHit? {
         val term = "${track.title} ${track.artist}".trim()
         if (term.isBlank()) return null
-        val country = Locale.getDefault().country.ifBlank { "US" }
+        val country = AppLanguage.locale.country.ifBlank { "US" }
         val url = "https://itunes.apple.com/search?term=" + URLEncoder.encode(term, "UTF-8") +
             "&entity=song&limit=8&country=$country"
         val body = client.newCall(Request.Builder().url(url).build()).execute().use { resp ->

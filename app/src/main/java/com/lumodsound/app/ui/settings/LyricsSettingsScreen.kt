@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.settings
 
+import com.lumodsound.app.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -57,24 +58,24 @@ fun LyricsSettingsScreen(
     val spotifyReady = spotify.connected && spotify.lyrics
 
     SettingsScaffold(
-        title = "Lyrics",
-        subtitle = "Providers and priority",
+        title = tr("Letras", "Lyrics"),
+        subtitle = tr("Proveedores y prioridad", "Providers and priority"),
         coverUrl = coverUrl,
         onBack = onBack,
         bottomPadding = bottomPadding,
         modifier = modifier
     ) {
         SettingsGroup(
-            title = "Providers",
-            footer = "All are queried at once. If several find the lyrics, the highest one wins. " +
-                "Use the arrows to change the order and the switch to turn each one on or off.",
+            title = tr("Proveedores", "Providers"),
+            footer = tr("Se consultan todos a la vez. Si varios encuentran la letra, gana el que está más arriba. ", "All are queried at once. If several find the lyrics, the highest one wins. ") +
+                tr("Usa las flechas para cambiar el orden y el interruptor para activar o apagar cada uno.", "Use the arrows to change the order and the switch to turn each one on or off."),
             delayMs = 40
         ) {
             s.order.forEachIndexed { i, source ->
                 if (i > 0) GroupDivider(inset = false)
                 val on = source in s.enabled
                 val detail = if (source == LyricsSource.SPOTIFY && !spotifyReady) {
-                    "Requires signing in to Spotify and enabling its lyrics"
+                    tr("Requiere iniciar sesión en Spotify y activar sus letras", "Requires signing in to Spotify and enabling its lyrics")
                 } else {
                     source.detail
                 }
@@ -92,27 +93,27 @@ fun LyricsSettingsScreen(
         }
 
         SettingsGroup(
-            footer = "If the winning lyrics are only line-synced, a word-synced version is still searched in the " +
-                "other providers. Uses a bit more data.",
+            footer = tr("Si la letra que gana solo está sincronizada por líneas, se sigue buscando una por palabras en los ", "If the winning lyrics are only line-synced, the search continues for word-synced ones in the ") +
+                tr("demás proveedores. Gasta un poco más de datos.", "other providers. Uses a bit more data."),
             delayMs = 80
         ) {
             SettingsToggleRow(
                 icon = Icons.Rounded.Subtitles,
                 tint = AccentRed,
-                title = "Prioritize syllable lyrics",
+                title = tr("Priorizar letra por sílabas", "Prefer syllable-synced lyrics"),
                 checked = s.prioritizeSyllable,
                 onChange = store::setPrioritizeSyllable
             )
         }
 
         SettingsGroup(
-            footer = "With a translation language chosen, the line above the title shows the translation instead of the original.",
+            footer = tr("Con un idioma de traducción elegido, la línea sobre el título muestra la traducción en vez del original.", "With a translation language selected, the line above the title shows the translation instead of the original."),
             delayMs = 100
         ) {
             SettingsToggleRow(
                 icon = Icons.Rounded.Translate,
                 tint = AccentRed,
-                title = "Translation above title",
+                title = tr("Traducción sobre el título", "Translation above title"),
                 checked = LyricsTranslator.aboveTitle(context).value,
                 onChange = { LyricsTranslator.setAboveTitle(context, it) }
             )
@@ -120,7 +121,7 @@ fun LyricsSettingsScreen(
 
         SettingsGroup(delayMs = 120) {
             Box(Modifier.padding(16.dp)) {
-                LumodButton(text = "Reset providers", kind = ButtonKind.Tinted) { store.reset() }
+                LumodButton(text = tr("Restablecer proveedores", "Reset providers"), kind = ButtonKind.Tinted) { store.reset() }
             }
         }
     }
@@ -173,7 +174,7 @@ private fun ArrowButton(up: Boolean, enabled: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             if (up) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-            contentDescription = if (up) "Move up" else "Move down",
+            contentDescription = if (up) tr("Subir", "Move up") else tr("Bajar", "Move down"),
             tint = AccentRed,
             modifier = Modifier.size(26.dp)
         )

@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.theme
 
+import com.lumodsound.app.tr
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -87,10 +88,12 @@ val LumodTypography = Typography(
 )
 
 /** Modo de apariencia que elige el usuario en Configuración. */
-enum class ThemeMode(val label: String) {
-    System("System"),
-    Light("Light"),
-    Dark("Dark")
+enum class ThemeMode(private val es: String, private val en: String) {
+    System("Sistema", "System"),
+    Light("Claro", "Light"),
+    Dark("Oscuro", "Dark");
+
+    val label: String get() = tr(es, en)
 }
 
 /** Modo elegido, guardado en preferencias. Es estado de Compose: al cambiarlo toda la app se recompone. */
@@ -112,7 +115,7 @@ object ThemeState {
     }
 }
 
-/** Si la app se está mostrando en oscuro (según el modo elegido o, en "System", el del teléfono). */
+/** Si la app se está mostrando en oscuro (según el modo elegido o, en "Sistema", el del teléfono). */
 @Composable
 fun isAppDark(): Boolean = when (ThemeState.mode) {
     ThemeMode.System -> isSystemInDarkTheme()

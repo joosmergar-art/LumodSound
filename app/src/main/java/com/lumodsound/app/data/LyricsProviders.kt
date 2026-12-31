@@ -249,7 +249,7 @@ internal object LyricsProviders {
         }
     }
 
-    // ---- YouTube Music: la letra de la pestaña "Lyrics" (InnerTube) ----------------------------------------------
+    // ---- YouTube Music: la letra de la pestaña "Letra" (InnerTube) ----------------------------------------------
 
     fun youtubeMusic(videoId: String): LyricsState? {
         if (videoId.isBlank()) return null

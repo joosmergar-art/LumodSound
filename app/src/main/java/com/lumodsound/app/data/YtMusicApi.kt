@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.util.Log
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -164,7 +165,7 @@ object YtMusicApi {
         val strapline: String? = null,
         /** true si es el estante "Accesos directos" (Speed dial): se muestra en páginas de 3 x 3 portadas. */
         val speedDial: Boolean = false,
-        /** true si es un estante de vídeos musicales ("Music videos"...): se muestra con miniaturas 16:9. */
+        /** true si es un estante de vídeos musicales ("Videos musicales"...): se muestra con miniaturas 16:9. */
         val videos: Boolean = false
     )
 
@@ -309,7 +310,7 @@ object YtMusicApi {
             val grids = ArrayList<JSONObject>()
             collect(root, "gridRenderer", grids)
             for (g in grids) {
-                val title = g.obj("header", "gridHeaderRenderer", "title").runsText().ifBlank { "Playlists" }
+                val title = g.obj("header", "gridHeaderRenderer", "title").runsText().ifBlank { tr("Listas", "Playlists") }
                 val items = g.optJSONArray("items") ?: continue
                 blocks.add(Triple(title, items, ""))
             }
@@ -405,7 +406,7 @@ object YtMusicApi {
             url = "https://www.youtube.com/watch?v=$vid",
             title = title,
             artist = artistFromRuns(r.obj("flexColumns", 1, "musicResponsiveListItemFlexColumnRenderer", "text"))
-                .ifBlank { "Unknown" },
+                .ifBlank { tr("Desconocido", "Unknown") },
             durationSec = 0,
             thumb = bestThumb(r.arr("thumbnail", "musicThumbnailRenderer", "thumbnail", "thumbnails")),
             isVideo = isOfficialVideo(r)
@@ -420,7 +421,7 @@ object YtMusicApi {
         return SongUi(
             url = "https://www.youtube.com/watch?v=$vid",
             title = title,
-            artist = artistFromRuns(t.obj("subtitle")).ifBlank { "Unknown" },
+            artist = artistFromRuns(t.obj("subtitle")).ifBlank { tr("Desconocido", "Unknown") },
             durationSec = 0,
             thumb = bestThumb(t.arr("thumbnailRenderer", "musicThumbnailRenderer", "thumbnail", "thumbnails")),
             isVideo = isOfficialVideo(t)
@@ -522,7 +523,7 @@ object YtMusicApi {
                     vid.isNotBlank() -> topSong = SongUi(
                         url = "https://www.youtube.com/watch?v=$vid",
                         title = title,
-                        artist = artistFromRuns(subtitleObj).ifBlank { "Unknown" },
+                        artist = artistFromRuns(subtitleObj).ifBlank { tr("Desconocido", "Unknown") },
                         durationSec = durationFromRuns(subtitleObj),
                         thumb = thumb
                     )
@@ -613,7 +614,7 @@ object YtMusicApi {
     fun news(hl: String, gl: String, onProgress: (List<FeedShelf>) -> Unit = {}): List<FeedShelf> {
         val out = ArrayList<FeedShelf>()
         val sources = listOf(
-            "FEmusic_new_releases_albums" to "New releases",
+            "FEmusic_new_releases_albums" to tr("Nuevos lanzamientos", "New releases"),
             "FEmusic_explore" to null,
             "FEmusic_charts" to null
         )
@@ -625,8 +626,8 @@ object YtMusicApi {
                 emptyList()
             }
             for (s in shelves) {
-                // Las cuadrículas sin título (los lanzamientos) se llaman "Playlists": se les pone un nombre claro
-                val shelf = if (gridTitle != null && s.title == "Playlists") {
+                // Las cuadrículas sin título (los lanzamientos) se llaman "Listas": se les pone un nombre claro
+                val shelf = if (gridTitle != null && s.title == tr("Listas", "Playlists")) {
                     FeedShelf(gridTitle, s.songs, s.albums, s.compact, s.strapline, s.speedDial)
                 } else s
                 out += shelf
@@ -779,19 +780,19 @@ object YtMusicApi {
     }
 
     private fun creditLabel(key: String): String = when (key.lowercase()) {
-        "composer" -> "Composer"
-        "lyricist" -> "Lyricist"
-        "producer" -> "Producer"
-        "arranger" -> "Arranger"
-        "writer", "songwriter", "author" -> "Author"
-        "music publisher" -> "Publisher"
-        "associated performer" -> "Associated performer"
-        "performer" -> "Performer"
-        "vocals" -> "Vocals"
-        "mixer", "mixing engineer" -> "Mixing"
-        "mastering engineer" -> "Mastering"
-        "recording engineer" -> "Recording"
-        "engineer" -> "Engineer"
+        "composer" -> tr("Compositor", "Composer")
+        "lyricist" -> tr("Letrista", "Lyricist")
+        "producer" -> tr("Productor", "Producer")
+        "arranger" -> tr("Arreglista", "Arranger")
+        "writer", "songwriter", "author" -> tr("Autor", "Writer")
+        "music publisher" -> tr("Editorial", "Publisher")
+        "associated performer" -> tr("Intérprete asociado", "Associated performer")
+        "performer" -> tr("Intérprete", "Performer")
+        "vocals" -> tr("Voz", "Vocals")
+        "mixer", "mixing engineer" -> tr("Mezcla", "Mixing")
+        "mastering engineer" -> tr("Masterización", "Mastering")
+        "recording engineer" -> tr("Grabación", "Recording")
+        "engineer" -> tr("Ingeniero", "Engineer")
         else -> key
     }
 
@@ -824,7 +825,7 @@ object YtMusicApi {
                     url = "https://www.youtube.com/watch?v=$vid",
                     title = title,
                     artist = artistFromRuns(r.obj("flexColumns", 1, "musicResponsiveListItemFlexColumnRenderer", "text"))
-                        .ifBlank { headArtist }.ifBlank { "Unknown" },
+                        .ifBlank { headArtist }.ifBlank { tr("Desconocido", "Unknown") },
                     durationSec = parseDuration(
                         r.obj("fixedColumns", 0, "musicResponsiveListItemFixedColumnRenderer", "text").runsText()
                     ),
@@ -966,7 +967,7 @@ object YtMusicApi {
                     collect(carousel.optJSONArray("contents"), "musicTwoRowItemRenderer", vItems)
                     val parsed = vItems.mapNotNull { parseFeedTwoRowSong(it) }.distinctBy { it.url }
                     videos = parsed.filter { it.isVideo }.ifEmpty { parsed }.map {
-                        it.copy(isVideo = true, artist = if (it.artist == "Unknown") artistName else it.artist)
+                        it.copy(isVideo = true, artist = if (it.artist == tr("Desconocido", "Unknown")) artistName else it.artist)
                     }
                 }
                 continue // "te puede gustar", etc.

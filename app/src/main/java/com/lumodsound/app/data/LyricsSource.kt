@@ -1,5 +1,6 @@
 package com.lumodsound.app.data
 
+import com.lumodsound.app.tr
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,17 +11,20 @@ import kotlinx.coroutines.flow.update
  * Proveedores de letras. El orden de declaración es el orden por defecto (el primero tiene más prioridad), igual que
  * en BitChord: LRC.red va arriba porque casi siempre trae la letra por palabras.
  */
-enum class LyricsSource(val label: String, val detail: String) {
-    LRC_RED("LRC.red", "Word-by-word lyrics (TTML) by ISRC"),
-    LRCLIB("LRCLIB", "Line-synced lyrics, open database"),
-    LASTWAVE("LastWave Lyrics", "Line- or word-synced lyrics"),
-    BINI_LYRICS("BiniLyrics", "Word or line lyrics by ISRC"),
-    BETTER_LYRICS("BetterLyrics", "Syllable-synced lyrics"),
-    SPOTIFY("Spotify", "Only when signed in to Spotify"),
-    UNISON("Unison", "Community-submitted lyrics"),
-    KUGOU("KuGou", "Line-synced lyrics"),
-    YOUTUBE_MUSIC("YouTube Music", "YouTube Music's own lyrics, not synced"),
-    GENIUS("Genius", "Unsynced lyrics");
+enum class LyricsSource(val label: String, private val es: String, private val en: String) {
+    LRC_RED("LRC.red", "Letra por palabras (TTML) por ISRC", "Word-synced lyrics (TTML) by ISRC"),
+    LRCLIB("LRCLIB", "Letra sincronizada por líneas, base abierta", "Line-synced lyrics, open database"),
+    LASTWAVE("LastWave Lyrics", "Letra sincronizada por líneas o palabras", "Line- or word-synced lyrics"),
+    BINI_LYRICS("BiniLyrics", "Letra por palabras o líneas por ISRC", "Word- or line-synced lyrics by ISRC"),
+    BETTER_LYRICS("BetterLyrics", "Letra por sílabas", "Syllable-synced lyrics"),
+    SPOTIFY("Spotify", "Solo con la sesión de Spotify iniciada", "Only while signed in to Spotify"),
+    UNISON("Unison", "Letras enviadas por la comunidad", "Community-submitted lyrics"),
+    KUGOU("KuGou", "Letra sincronizada por líneas", "Line-synced lyrics"),
+    YOUTUBE_MUSIC("YouTube Music", "La letra que trae YouTube Music, sin tiempos", "YouTube Music's own lyrics, not synced"),
+    GENIUS("Genius", "Letra sin tiempos", "Unsynced lyrics");
+
+    val detail: String get() = tr(es, en)
+
 
     companion object {
         /** Orden guardado + los proveedores nuevos que no estaban: cada uno entra justo tras el que lo precede por defecto. */

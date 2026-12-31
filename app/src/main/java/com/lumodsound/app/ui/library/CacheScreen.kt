@@ -1,5 +1,7 @@
 package com.lumodsound.app.ui.library
 
+import com.lumodsound.app.AppLanguage
+import com.lumodsound.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -55,7 +57,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /** Una canción de la caché con sus datos. */
 private class CachedRow(val track: Track, val entry: AudioCache.Entry)
@@ -105,10 +106,10 @@ fun CacheScreen(
             item(key = "header") {
                 Column(Modifier.fadeSlideIn().fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp)) {
                     Box(Modifier.size(44.dp).pressClickable(onBack), contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AccentRed)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Atrás", "Back"), tint = AccentRed)
                     }
                     Text(
-                        "Cache",
+                        tr("Caché", "Cache"),
                         fontSize = 34.sp,
                         fontWeight = FontWeight.Bold,
                         color = ink,
@@ -116,7 +117,7 @@ fun CacheScreen(
                     )
                     if (list.isNotEmpty()) {
                         Text(
-                            "${list.size} songs · ${bytesText(totalBytes)}",
+                            tr("${list.size} canciones · ${bytesText(totalBytes)}", "${list.size} songs · ${bytesText(totalBytes)}"),
                             fontSize = 14.sp,
                             color = gray,
                             modifier = Modifier.padding(start = 12.dp, bottom = 12.dp)
@@ -134,7 +135,7 @@ fun CacheScreen(
 
                 list.isEmpty() -> item(key = "empty") {
                     Text(
-                        "No cached songs yet. Songs you play will appear here.",
+                        tr("Todavía no hay canciones en la caché. Las que escuches aparecerán aquí.", "No cached songs yet. Songs you play will show up here."),
                         fontSize = 15.sp,
                         lineHeight = 20.sp,
                         color = gray,
@@ -213,13 +214,13 @@ private fun CacheLine(
             }
         }
         Box(Modifier.size(40.dp).pressClickable(onRemove), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Remove from cache", tint = gray, modifier = Modifier.size(22.dp))
+            Icon(Icons.Outlined.Delete, contentDescription = tr("Quitar de la caché", "Remove from cache"), tint = gray, modifier = Modifier.size(22.dp))
         }
     }
 }
 
 private fun bytesText(bytes: Long): String = when {
-    bytes >= 1L shl 30 -> String.format(Locale.getDefault(), "%.1f GB", bytes / (1024.0 * 1024 * 1024))
-    bytes >= 1L shl 20 -> String.format(Locale.getDefault(), "%.1f MB", bytes / (1024.0 * 1024))
-    else -> String.format(Locale.getDefault(), "%d KB", bytes / 1024)
+    bytes >= 1L shl 30 -> String.format(AppLanguage.locale, "%.1f GB", bytes / (1024.0 * 1024 * 1024))
+    bytes >= 1L shl 20 -> String.format(AppLanguage.locale, "%.1f MB", bytes / (1024.0 * 1024))
+    else -> String.format(AppLanguage.locale, "%d KB", bytes / 1024)
 }

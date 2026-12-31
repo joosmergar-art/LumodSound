@@ -1,5 +1,6 @@
 package com.lumodsound.app.ui.settings
 
+import com.lumodsound.app.tr
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -68,7 +69,7 @@ fun SpotifySettingsScreen(
 
     SettingsScaffold(
         title = "Spotify",
-        subtitle = "Synced lyrics and Canvas",
+        subtitle = tr("Letras sincronizadas y Canvas", "Synced lyrics and Canvas"),
         coverUrl = coverUrl,
         onBack = onBack,
         bottomPadding = bottomPadding,
@@ -87,7 +88,7 @@ fun SpotifySettingsScreen(
                 Icon(Icons.Rounded.Info, contentDescription = null, tint = AccentRed, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "Sign in to Spotify to see its synced lyrics and each song's Canvas video in the player. The app never sees your password.",
+                    tr("Inicia sesión en Spotify para ver sus letras sincronizadas y el video Canvas de cada canción en el reproductor. Tu contraseña nunca la ve la app.", "Sign in to Spotify to see its synced lyrics and each song's Canvas video in the player. The app never sees your password."),
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
@@ -96,7 +97,7 @@ fun SpotifySettingsScreen(
         }
 
         // Cuenta
-        SettingsGroup(title = "Account", delayMs = 60) {
+        SettingsGroup(title = tr("Cuenta", "Account"), delayMs = 60) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -119,9 +120,9 @@ fun SpotifySettingsScreen(
                         Spacer(Modifier.height(2.dp))
                         Text(
                             when {
-                                !s.connected -> "Not connected"
-                                s.userName != null -> "Signed in as ${s.userName}"
-                                else -> "Session not verified"
+                                !s.connected -> tr("No conectado", "Not connected")
+                                s.userName != null -> tr("Sesión iniciada como ${s.userName}", "Signed in as ${s.userName}")
+                                else -> tr("Sesión sin verificar", "Session not verified")
                             },
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -132,11 +133,11 @@ fun SpotifySettingsScreen(
                 if (s.connected) {
                     if (s.userName == null) {
                         LumodButton(
-                            text = if (testing) "Checking…" else "Check session",
+                            text = if (testing) tr("Verificando…", "Checking…") else tr("Verificar sesión", "Check session"),
                             enabled = !testing
                         ) {
                             testing = true
-                            store.setLastResult("Checking session…")
+                            store.setLastResult(tr("Verificando la sesión…", "Checking session…"))
                             scope.launch {
                                 val result = service.verifySession()
                                 store.setLastResult(result)
@@ -145,12 +146,12 @@ fun SpotifySettingsScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                     }
-                    LumodButton(text = "Disconnect", kind = ButtonKind.Destructive) {
+                    LumodButton(text = tr("Desconectar", "Disconnect"), kind = ButtonKind.Destructive) {
                         store.disconnect()
-                        Toast.makeText(context, "Spotify disconnected", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, tr("Spotify desconectado", "Spotify disconnected"), Toast.LENGTH_SHORT).show()
                     }
                 } else {
-                    LumodButton(text = "Sign in to Spotify", onClick = onLogin)
+                    LumodButton(text = tr("Iniciar sesión en Spotify", "Sign in to Spotify"), onClick = onLogin)
                 }
             }
         }
@@ -159,8 +160,8 @@ fun SpotifySettingsScreen(
         if (!s.connected) {
             var pasted by rememberSaveable { mutableStateOf("") }
             SettingsGroup(
-                title = "Or paste the sp_dc cookie",
-                footer = "If signing in doesn't work, copy the sp_dc cookie value from open.spotify.com in a browser and paste it here.",
+                title = tr("O pega la cookie sp_dc", "Or paste the sp_dc cookie"),
+                footer = tr("Si iniciar sesión no funciona, copia el valor de la cookie sp_dc de open.spotify.com desde un navegador y pégalo aquí.", "If signing in doesn't work, copy the value of the sp_dc cookie from open.spotify.com in a browser and paste it here."),
                 delayMs = 120
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -185,20 +186,20 @@ fun SpotifySettingsScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     LumodButton(
-                        text = "Save",
+                        text = tr("Guardar", "Save"),
                         kind = ButtonKind.Tinted,
                         enabled = pasted.isNotBlank()
                     ) {
                         if (store.saveSpDc(pasted)) {
                             pasted = ""
-                            store.setLastResult("Checking session…")
+                            store.setLastResult(tr("Verificando la sesión…", "Checking session…"))
                             scope.launch {
                                 val result = service.verifySession()
                                 store.setLastResult(result)
                                 Toast.makeText(context, result, Toast.LENGTH_LONG).show()
                             }
                         } else {
-                            Toast.makeText(context, "Couldn't save the cookie", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, tr("No se pudo guardar la cookie", "Couldn't save the cookie"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -206,11 +207,11 @@ fun SpotifySettingsScreen(
         }
 
         // Funciones
-        SettingsGroup(title = "Features", delayMs = 180) {
+        SettingsGroup(title = tr("Funciones", "Features"), delayMs = 180) {
             SettingsToggleRow(
                 icon = Icons.Rounded.FormatQuote,
                 tint = AccentRed,
-                title = "Synced lyrics",
+                title = tr("Letras sincronizadas", "Synced lyrics"),
                 checked = s.lyrics,
                 enabled = s.connected,
                 onChange = store::setLyrics
@@ -219,7 +220,7 @@ fun SpotifySettingsScreen(
             SettingsToggleRow(
                 icon = Icons.Rounded.Videocam,
                 tint = Color(0xFFBF5AF2),
-                title = "Canvas in player",
+                title = tr("Canvas en el reproductor", "Canvas in the player"),
                 checked = s.canvas,
                 enabled = s.connected,
                 onChange = store::setCanvas
@@ -227,24 +228,24 @@ fun SpotifySettingsScreen(
         }
 
         if (s.connected) {
-            SettingsGroup(title = "Status", delayMs = 240) {
+            SettingsGroup(title = tr("Estado", "Status"), delayMs = 240) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Last result", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Último resultado", "Last result"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        s.lastResult ?: "Nothing yet: it's tested on playback or with “Test connection”.",
+                        s.lastResult ?: tr("Aún nada: se prueba al reproducir o con “Probar conexión”.", "Nothing yet: it's tested when you play something or with “Test connection”."),
                         fontSize = 15.sp,
                         lineHeight = 20.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
                     )
                     Spacer(Modifier.height(14.dp))
                     LumodButton(
-                        text = if (testing) "Testing…" else "Test connection",
+                        text = if (testing) tr("Probando…", "Testing…") else tr("Probar conexión", "Test connection"),
                         kind = ButtonKind.Tinted,
                         enabled = !testing
                     ) {
                         testing = true
-                        store.setLastResult("Testing…")
+                        store.setLastResult(tr("Probando…", "Testing…"))
                         scope.launch {
                             val result = service.diagnose()
                             store.setLastResult(result)
