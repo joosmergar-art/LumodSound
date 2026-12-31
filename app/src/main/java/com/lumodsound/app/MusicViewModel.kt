@@ -278,15 +278,41 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     private var videoCanvasJob: Job? = null
 
     /** "Ver video" / "Quitar video": pone el vídeo oficial de la canción como canvas (sin sonido, sincronizado con la música) o lo quita. */
+    // Opción: con el vídeo puesto, oír el audio del vídeo en vez del de la canción (el canvas de Spotify no cuenta)
+    private val videoPrefs = app.getSharedPreferences("video", android.content.Context.MODE_PRIVATE)
+    private val _videoAudio = MutableStateFlow(videoPrefs.getBoolean("video_audio", false))
+    val videoAudio: StateFlow<Boolean> = _videoAudio.asStateFlow()
+    /** Id de la canción que ahora mismo suena con el audio de su vídeo. */
+    private var videoAudioId: String? = null
+
+    fun toggleVideoAudio() {
+        _videoAudio.value = !_videoAudio.value
+        videoPrefs.edit().putBoolean("video_audio", _videoAudio.value).apply()
+        applyVideoAudio()
+    }
+
+    private fun videoAudioUrl(track: Track): String? =
+        _videoCanvas.value?.takeIf { _videoAudio.value && it.trackId == track.id }?.video?.audioUrl
+
+    /** Cambia entre el audio del vídeo y el de la canción sin perder el punto en que iba. */
+    private fun applyVideoAudio() {
+        val cur = _current.value ?: return
+        val wanted = videoAudioUrl(cur) != null
+        if (wanted == (videoAudioId == cur.id)) return
+        load(cur, player.currentPosition, player.playWhenReady)
+    }
+
     fun toggleVideoCanvas(track: Track) {
         if (_videoCanvas.value?.trackId == track.id) {
             videoCanvasJob?.cancel()
             _videoCanvas.value = null
+            applyVideoAudio()
             return
         }
         val ctx = getApplication<Application>()
         videoCanvasJob?.cancel()
         _videoCanvas.value = VideoCanvasState(track.id)
+        applyVideoAudio()
         android.widget.Toast.makeText(ctx, "Buscando el vídeo oficial…", android.widget.Toast.LENGTH_SHORT).show()
         videoCanvasJob = viewModelScope.launch {
             val video = try {
@@ -302,6 +328,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                 android.widget.Toast.makeText(ctx, "No hay vídeo oficial para esta canción", android.widget.Toast.LENGTH_SHORT).show()
             } else {
                 _videoCanvas.value = VideoCanvasState(track.id, video)
+                applyVideoAudio()
             }
         }
     }
@@ -702,6 +729,13 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
             override fun onPlayerError(error: PlaybackException) {
                 val cur = _current.value
+                if (cur != null && videoAudioId == cur.id) {
+                    // Falló el audio del vídeo: se quita el vídeo y vuelve el de la canción
+                    val at = player.currentPosition
+                    _videoCanvas.value = null
+                    load(cur, at)
+                    return
+                }
                 if (cur != null && offlineId == cur.id) {
                     // La copia guardada falló (borrada o dañada): se descarta y se pide la canción por internet
                     offlineId = null
@@ -1080,7 +1114,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         _error.value = null
     }
 
-    private fun load(track: Track) {
+    private fun load(track: Track, startMs: Long = 0L, play: Boolean = true) {
         // El vídeo canvas es de una canción concreta: al cambiar de canción se quita
         if (_videoCanvas.value?.trackId != track.id) {
             videoCanvasJob?.cancel()
@@ -1090,7 +1124,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         Downloads.playingId = track.id
         recent.addLast(track.id)
         while (recent.size > 15) recent.removeFirst()
-        _positionMs.value = 0L
+        _positionMs.value = startMs
         _durationMs.value = track.durationSec * 1000
         _buffering.value = true
         loadJob?.cancel()
@@ -1102,12 +1136,23 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         peekNext()?.let { prefetchArtwork(app, it) }
         queue.getOrNull(index - 1)?.let { prefetchArtwork(app, it) }
         refillAutoplay()
+        videoAudioId = null
         loadJob = viewModelScope.launch {
+            val videoUrl = videoAudioUrl(track)
+            if (videoUrl != null) {
+                offlineId = null
+                videoAudioId = track.id
+                player.setMediaSource(AudioCache.videoMediaSource(app, videoUrl, null, metadataOf(track)), startMs)
+                player.prepare()
+                player.playWhenReady = play
+                return@launch
+            }
             if (track.isLocal) {
                 // Canción del teléfono: se lee directo del archivo
                 player.setMediaSource(AudioCache.localMediaSource(app, track.url, metadataOf(track)))
+                player.seekTo(startMs)
                 player.prepare()
-                player.play()
+                player.playWhenReady = play
                 return@launch
             }
             // Canción entera en disco (descarga o caché): suena directo, sin pedir su dirección a YouTube
@@ -1119,17 +1164,18 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                     MediaItem.Builder().setUri(AudioCache.offlineUri(track.id)).setCustomCacheKey(track.id)
                         .setMediaMetadata(metadataOf(track)).build()
                 )
+                player.seekTo(startMs)
                 player.prepare()
-                player.play()
+                player.playWhenReady = play
                 return@launch
             }
             offlineId = null
-            playOnline(track)
+            playOnline(track, startMs, play)
         }
     }
 
     /** Pide la dirección de la canción a YouTube y la reproduce; lo que ya esté en caché se aprovecha y se completa el resto. */
-    private suspend fun playOnline(track: Track) {
+    private suspend fun playOnline(track: Track, startMs: Long = 0L, play: Boolean = true) {
         val app = getApplication<Application>()
         runCatching { MusicRepository.resolveAudio(app, track) }
             .onSuccess { audio ->
@@ -1138,8 +1184,9 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                     MediaItem.Builder().setUri(audio.url).setCustomCacheKey(track.id)
                         .setMediaMetadata(metadataOf(track)).build()
                 )
+                player.seekTo(startMs)
                 player.prepare()
-                player.play()
+                player.playWhenReady = play
             }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it

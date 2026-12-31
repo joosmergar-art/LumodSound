@@ -550,10 +550,10 @@ object MusicRepository {
                 .filter { it.isUrl && it.format == MediaFormat.MPEG_4 && it.height in 144..360 }
                 .minByOrNull { kotlin.math.abs(it.height - 240) }
                 ?.content
-            if (light != null) return@withContext ResolvedVideo(light.content, null, light.height, info.name, low)
+            if (light != null) return@withContext ResolvedVideo(light.content, audio?.content, light.height, info.name, low)
             val lightMuxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly && it.height <= minOf(maxHeight, 720) }.maxByOrNull { it.height }
                 ?: muxed
-            if (lightMuxed != null) return@withContext ResolvedVideo(lightMuxed.content, null, lightMuxed.height, info.name, low)
+            if (lightMuxed != null) return@withContext ResolvedVideo(lightMuxed.content, audio?.content, lightMuxed.height, info.name, low)
             error("Sin pistas de vídeo")
         }
         when {

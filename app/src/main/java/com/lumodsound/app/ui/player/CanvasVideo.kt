@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -146,10 +147,13 @@ fun CanvasVideo(
         } else {
             Modifier.fillMaxSize()
         }
-        AndroidView(
-            modifier = sizeModifier.align(Alignment.Center),
-            factory = { ctx -> TextureView(ctx).also { player.setVideoTextureView(it) } },
-            onRelease = { try { player.clearVideoTextureView(it) } catch (e: Exception) { /* el reproductor ya se liberó */ } }
-        )
+        // key: si cambia el vídeo (p. ej. había canvas de Spotify) se crea una vista nueva unida al reproductor nuevo
+        key(player) {
+            AndroidView(
+                modifier = sizeModifier.align(Alignment.Center),
+                factory = { ctx -> TextureView(ctx).also { player.setVideoTextureView(it) } },
+                onRelease = { try { player.clearVideoTextureView(it) } catch (e: Exception) { /* el reproductor ya se liberó */ } }
+            )
+        }
     }
 }

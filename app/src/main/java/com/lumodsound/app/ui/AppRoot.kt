@@ -134,6 +134,7 @@ fun AppRoot(vm: MusicViewModel) {
     val library by vm.library.collectAsStateWithLifecycle()
     val searchState by vm.search.collectAsStateWithLifecycle()
     val videoCanvas by vm.videoCanvas.collectAsStateWithLifecycle()
+    val videoAudio by vm.videoAudio.collectAsStateWithLifecycle()
     // Vídeo oficial abierto (reproductor de vídeo a pantalla completa); la música se pausa mientras se ve
     var videoTrack by remember { mutableStateOf<com.lumodsound.app.data.Track?>(null) }
     LaunchedEffect(videoTrack != null) {
@@ -150,7 +151,7 @@ fun AppRoot(vm: MusicViewModel) {
     val fullCover by playerStyleStore.fullCover.collectAsStateWithLifecycle()
     val videoBlur by playerStyleStore.videoBlur.collectAsStateWithLifecycle()
     // Menú de los tres puntitos: todas las acciones salen del ViewModel
-    val trackActions = remember(vm, liked, videoCanvas?.trackId) {
+    val trackActions = remember(vm, liked, videoCanvas?.trackId, videoAudio) {
         TrackActions(
             openArtist = { name ->
                 vm.closeAlbum()
@@ -163,7 +164,9 @@ fun AppRoot(vm: MusicViewModel) {
             liked = liked,
             openVideo = { t -> videoTrack = t },
             toggleVideoCanvas = vm::toggleVideoCanvas,
-            videoCanvasId = videoCanvas?.trackId
+            videoCanvasId = videoCanvas?.trackId,
+            videoAudio = videoAudio,
+            toggleVideoAudio = vm::toggleVideoAudio
         )
     }
     // Tocar un álbum o lista abre su pantalla; tocar una canción la reproduce

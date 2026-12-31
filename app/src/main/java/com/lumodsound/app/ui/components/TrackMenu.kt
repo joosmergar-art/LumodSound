@@ -3,6 +3,8 @@ package com.lumodsound.app.ui.components
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.VideocamOff
 import com.lumodsound.app.data.isLocal
@@ -87,7 +89,9 @@ class TrackActions(
     /** Pone o quita el vídeo oficial como canvas del reproductor grande. */
     val toggleVideoCanvas: (Track) -> Unit = {},
     /** Canción cuyo vídeo canvas está activo (para mostrar "Quitar video" en su menú). */
-    val videoCanvasId: String? = null
+    val videoCanvasId: String? = null,
+    val videoAudio: Boolean = false,
+    val toggleVideoAudio: () -> Unit = {}
 )
 
 val LocalTrackActions = androidx.compose.runtime.compositionLocalOf { TrackActions() }
@@ -213,6 +217,14 @@ fun TrackMenuButton(
                                     if (canvasOn) "Quitar video" else "Ver video"
                                 ) {
                                     close(); actions.openVideo(track)
+                                }
+                                if (canvasOn) {
+                                    MenuRow(
+                                        if (actions.videoAudio) Icons.Outlined.MusicNote else Icons.Outlined.VolumeUp,
+                                        if (actions.videoAudio) "Usar audio de la canción" else "Usar audio del video"
+                                    ) {
+                                        close(); actions.toggleVideoAudio()
+                                    }
                                 }
                             }
                             MenuRow(Icons.Outlined.PersonOutline, track.artist) {

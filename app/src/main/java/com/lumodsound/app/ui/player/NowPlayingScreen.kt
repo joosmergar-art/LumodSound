@@ -683,7 +683,9 @@ fun NowPlayingScreen(
                                     liked = baseActions.liked,
                                     // Desde aquí el vídeo oficial se pone como canvas (sin sonido, sincronizado con la música)
                                     openVideo = baseActions.toggleVideoCanvas,
-                                    videoCanvasId = baseActions.videoCanvasId
+                                    videoCanvasId = baseActions.videoCanvasId,
+                                    videoAudio = baseActions.videoAudio,
+                                    toggleVideoAudio = baseActions.toggleVideoAudio
                                 )
                             }
                             CompositionLocalProvider(LocalTrackActions provides playerActions) {

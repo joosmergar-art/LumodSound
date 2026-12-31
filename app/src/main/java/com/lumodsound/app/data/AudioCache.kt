@@ -78,7 +78,12 @@ object AudioCache {
             )
 
     /** Vídeo por red (sin caché): una sola pista o vídeo + audio fusionados. */
-    fun videoMediaSource(context: Context, videoUrl: String, audioUrl: String?): androidx.media3.exoplayer.source.MediaSource {
+    fun videoMediaSource(
+        context: Context,
+        videoUrl: String,
+        audioUrl: String?,
+        metadata: androidx.media3.common.MediaMetadata? = null
+    ): androidx.media3.exoplayer.source.MediaSource {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
             .setAllowCrossProtocolRedirects(true)
@@ -87,7 +92,10 @@ object AudioCache {
         // Por trozos: YouTube frena las descargas largas y el vídeo se congelaba al principio (ver ChunkedDataSource)
         val chunked = androidx.media3.datasource.DataSource.Factory { ChunkedDataSource(http.createDataSource()) }
         val factory = androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(chunked)
-        val video = factory.createMediaSource(androidx.media3.common.MediaItem.fromUri(videoUrl))
+        val video = factory.createMediaSource(
+            androidx.media3.common.MediaItem.Builder().setUri(videoUrl)
+                .apply { if (metadata != null) setMediaMetadata(metadata) }.build()
+        )
         return if (audioUrl == null) video
         else androidx.media3.exoplayer.source.MergingMediaSource(
             video,
