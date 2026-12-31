@@ -46,7 +46,7 @@ object LyricsTranslator {
         } finally {
             identifier.close()
         }
-        val source = TranslateLanguage.fromLanguageTag(tag) ?: error("No se reconoce el idioma de la letra")
+        val source = TranslateLanguage.fromLanguageTag(tag) ?: error("Couldn't detect the lyrics language")
         if (source == target) return null
         val translator = Translation.getClient(
             TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()

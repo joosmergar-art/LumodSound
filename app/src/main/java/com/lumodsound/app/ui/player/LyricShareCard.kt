@@ -129,10 +129,10 @@ private val InkDark = Color(0xFF111111)
 private val EditorBg = Color(0xFF0B0B0D)
 
 private enum class CardStyle(val label: String) {
-    Dominant("Color de la portada"),
-    Dark("Negro"),
-    Light("Blanco"),
-    Gradient("Degradado")
+    Dominant("Cover color"),
+    Dark("Black"),
+    Light("White"),
+    Gradient("Gradient")
 }
 
 /** Carátula ya descargada y los colores que se sacan de ella para los fondos de la tarjeta. */
@@ -202,7 +202,7 @@ private fun LyricShareEditor(track: Track, lines: List<String>, onClose: () -> U
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Toast.makeText(context, "No se pudo crear la imagen", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Couldn't create the image", Toast.LENGTH_SHORT).show()
                 } finally {
                     sharing = false
                 }
@@ -231,10 +231,10 @@ private fun LyricShareEditor(track: Track, lines: List<String>, onClose: () -> U
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    GlassCircleButton(Icons.Rounded.Close, "Cerrar", onClick = onClose)
+                    GlassCircleButton(Icons.Rounded.Close, "Close", onClick = onClose)
                     Spacer(Modifier.width(14.dp))
                     Text(
-                        "Tarjeta de letra",
+                        "Lyric card",
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold
@@ -277,7 +277,7 @@ private fun LyricShareEditor(track: Track, lines: List<String>, onClose: () -> U
                             Modifier.padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Marca de agua", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Watermark", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(12.dp))
                             Switch(
                                 checked = showWatermark,
@@ -327,7 +327,7 @@ private fun LyricShareEditor(track: Track, lines: List<String>, onClose: () -> U
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (sharing) "Creando imagen…" else "Compartir",
+                        if (sharing) "Creating image…" else "Share",
                         color = Color(0xFF000000),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
@@ -625,10 +625,10 @@ private suspend fun shareLyricCard(context: Context, bitmap: Bitmap) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
-        clipData = ClipData.newRawUri("Letra", uri)
+        clipData = ClipData.newRawUri("Lyrics", uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    val chooser = Intent.createChooser(send, "Compartir letra").apply {
+    val chooser = Intent.createChooser(send, "Share lyrics").apply {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

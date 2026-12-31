@@ -7,13 +7,13 @@ import org.json.JSONObject
 /** Categorías del menú de la Biblioteca. */
 enum class LibraryCategory(val label: String) {
     Playlists("Playlists"),
-    Artists("Artistas"),
-    Albums("Álbumes"),
-    Songs("Canciones"),
-    Local("Música local"),
-    Videos("Videos musicales"),
-    Downloads("Descargas"),
-    Cache("Caché")
+    Artists("Artists"),
+    Albums("Albums"),
+    Songs("Songs"),
+    Local("Local music"),
+    Videos("Music videos"),
+    Downloads("Downloads"),
+    Cache("Cache")
 }
 
 /** Una categoría con su estado en el menú: visible u oculta (el orden es el de la lista). */

@@ -112,7 +112,7 @@ private fun LibraryCategory.icon(): ImageVector = when (this) {
 }
 
 /**
- * Pestaña Biblioteca : título grande con "Editar", menú de categorías y, debajo, la cuadrícula
+ * Pestaña Biblioteca : título grande con "Edit", menú de categorías y, debajo, la cuadrícula
  * de lo agregado recientemente. Mantener pulsada una tarjeta abre el menú de acciones.
  */
 @Composable
@@ -153,7 +153,7 @@ fun LibraryScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Biblioteca",
+                    "Library",
                     fontSize = 34.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -166,7 +166,7 @@ fun LibraryScreen(
                 ) {
                     Crossfade(targetState = editing, animationSpec = tween(180), label = "editButton") { isEditing ->
                         Text(
-                            if (isEditing) "OK" else "Editar",
+                            if (isEditing) "OK" else "Edit",
                             fontSize = 17.sp,
                             fontWeight = if (isEditing) FontWeight.SemiBold else FontWeight.Normal,
                             color = AccentRed,
@@ -214,7 +214,7 @@ fun LibraryScreen(
 
         item(key = "recent-title") {
             Text(
-                "Agregado recientemente",
+                "Recently added",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -225,7 +225,7 @@ fun LibraryScreen(
         if (recent.isEmpty()) {
             item(key = "recent-empty") {
                 Text(
-                    "Aún no has agregado nada. Usa “Agregar a Favoritos” en el menú de los tres puntitos de una canción y aparecerá aquí.",
+                    "You haven't added anything yet. Use “Add to Favorites” in a song's three-dot menu and it will appear here.",
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     color = SecondaryGray,
@@ -334,7 +334,7 @@ private fun CategoryRow(
                     contentAlignment = Alignment.Center
                 ) {
                     if (entry.enabled) {
-                        Icon(Icons.Rounded.Check, contentDescription = "Ocultar", tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Check, contentDescription = "Hide", tint = Color.White, modifier = Modifier.size(16.dp))
                     }
                 }
                 Spacer(Modifier.width(12.dp))
@@ -354,8 +354,8 @@ private fun CategoryRow(
             Crossfade(targetState = editing, animationSpec = tween(200), label = "rowTrailing") { isEditing ->
                 if (isEditing) {
                     Row {
-                        MoveButton(Icons.Rounded.KeyboardArrowUp, "Subir", canMoveUp, onUp)
-                        MoveButton(Icons.Rounded.KeyboardArrowDown, "Bajar", canMoveDown, onDown)
+                        MoveButton(Icons.Rounded.KeyboardArrowUp, "Move up", canMoveUp, onUp)
+                        MoveButton(Icons.Rounded.KeyboardArrowDown, "Move down", canMoveDown, onDown)
                     }
                 } else {
                     Chevron()
@@ -407,7 +407,7 @@ private fun Chevron() {
     }
 }
 
-// ───────────────────────────── Cuadrícula "Agregado recientemente" ─────────────────────────────
+// ───────────────────────────── Cuadrícula "Recently added" ─────────────────────────────
 
 @Composable
 private fun RecentCard(
@@ -506,7 +506,7 @@ fun LibraryCategoryScreen(
             item(key = "header") {
                 Column(Modifier.fadeSlideIn().fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp)) {
                     Box(Modifier.size(44.dp).pressClickable(onBack), contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Atrás", tint = AccentRed)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AccentRed)
                     }
                     Text(
                         category.label,
@@ -521,9 +521,9 @@ fun LibraryCategoryScreen(
                 item(key = "empty") {
                     Text(
                         when (category) {
-                            LibraryCategory.Videos -> "Aún no hay videos musicales."
-                            LibraryCategory.Downloads -> "Aún no hay descargas."
-                            else -> "Todavía no hay nada aquí. Agrega música a Favoritos y aparecerá en esta lista."
+                            LibraryCategory.Videos -> "No music videos yet."
+                            LibraryCategory.Downloads -> "No downloads yet."
+                            else -> "Nothing here yet. Add music to Favorites and it will show up in this list."
                         },
                         fontSize = 15.sp,
                         lineHeight = 20.sp,

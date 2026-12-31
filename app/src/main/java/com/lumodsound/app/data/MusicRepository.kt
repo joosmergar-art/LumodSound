@@ -88,7 +88,7 @@ object MusicRepository {
     suspend fun searchSuggestions(query: String): List<String> = withContext(Dispatchers.IO) {
         val locale = Locale.getDefault()
         runCatching {
-            YtMusicApi.searchSuggestions(query, locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
+            YtMusicApi.searchSuggestions(query, "en", locale.country.ifBlank { "US" })
         }.getOrDefault(emptyList())
     }
 
@@ -99,7 +99,7 @@ object MusicRepository {
     suspend fun search(query: String): SearchPage = withContext(Dispatchers.IO) {
         val locale = Locale.getDefault()
         val hits = runCatching {
-            YtMusicApi.search(query, locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
+            YtMusicApi.search(query, "en", locale.country.ifBlank { "US" })
         }.getOrNull()
         var songs = hits?.songs.orEmpty().map { it.toTrack() }
         val albums = hits?.albums.orEmpty().map { it.toCollectionTrack() }
@@ -124,7 +124,7 @@ object MusicRepository {
     suspend fun loadHome(onProgress: (List<HomeSection>) -> Unit = {}): List<HomeSection> =
         withContext(Dispatchers.IO) {
             val locale = Locale.getDefault()
-            val hl = locale.language.ifBlank { "es" }
+            val hl = "en"
             val gl = locale.country.ifBlank { "US" }
             var sections = runCatching {
                 YtMusicApi.home(hl, gl, onProgress = { onProgress(it.toSections()) }).toSections()
@@ -165,7 +165,7 @@ object MusicRepository {
     suspend fun loadNews(onProgress: (List<HomeSection>) -> Unit = {}): List<HomeSection> =
         withContext(Dispatchers.IO) {
             val locale = Locale.getDefault()
-            val hl = locale.language.ifBlank { "es" }
+            val hl = "en"
             val gl = locale.country.ifBlank { "US" }
             runCatching {
                 YtMusicApi.news(hl, gl) { onProgress(newsSections(it)) }.let { newsSections(it) }
@@ -194,7 +194,7 @@ object MusicRepository {
     suspend fun exploreCategories(): List<YtMusicApi.ExploreCategory> = withContext(Dispatchers.IO) {
         val locale = Locale.getDefault()
         runCatching {
-            YtMusicApi.exploreCategories(locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
+            YtMusicApi.exploreCategories("en", locale.country.ifBlank { "US" })
         }.getOrDefault(emptyList())
     }
 
@@ -202,7 +202,7 @@ object MusicRepository {
     suspend fun categoryFeed(cat: YtMusicApi.ExploreCategory): List<YtMusicApi.FeedShelf> = withContext(Dispatchers.IO) {
         val locale = Locale.getDefault()
         runCatching {
-            YtMusicApi.categoryFeed(cat, locale.language.ifBlank { "es" }, locale.country.ifBlank { "US" })
+            YtMusicApi.categoryFeed(cat, "en", locale.country.ifBlank { "US" })
         }.getOrDefault(emptyList())
     }
 
@@ -255,7 +255,7 @@ object MusicRepository {
 
     // ---------- Artista (la misma lógica que LumodSound: búsqueda de artistas + browse de YouTube Music) ----------
 
-    /** Busca al artista por nombre (filtro "Artistas" de YouTube Music) y elige el que mejor coincide. */
+    /** Busca al artista por nombre (filtro "Artists" de YouTube Music) y elige el que mejor coincide. */
     suspend fun searchArtist(name: String): ArtistUi? = withContext(Dispatchers.IO) {
         val handler = service.searchQHFactory.fromQuery(
             name,
@@ -284,14 +284,14 @@ object MusicRepository {
 
     /**
      * Página del artista con los datos reales de YouTube Music: foto grande, canciones top (y la lista completa),
-     * álbumes y sencillos con su discografía completa, y la descripción para "Acerca de".
+     * álbumes y sencillos con su discografía completa, y la descripción para "About".
      */
     suspend fun artistPage(name: String): ArtistPage = coroutineScope {
-        val artist = searchArtist(name) ?: error("Artista no encontrado")
+        val artist = searchArtist(name) ?: error("Artist not found")
         val root = withContext(Dispatchers.IO) { YtMusicApi.browse(artist.browseId) }
         val parsed = YtMusicApi.parseArtist(root, artist.name)
         if (parsed.topSongs.isEmpty() && parsed.albums.isEmpty() && parsed.singles.isEmpty()) {
-            error("Página de artista vacía")
+            error("Empty artist page")
         }
 
         // Lista completa de canciones y discografía completa, en paralelo; si algo falla se usa lo corto
@@ -448,7 +448,7 @@ object MusicRepository {
     private fun YtMusicApi.RadioItem.toTrack() = Track(
         id = "https://www.youtube.com/watch?v=$videoId",
         title = title,
-        artist = artist.ifBlank { "Artista desconocido" },
+        artist = artist.ifBlank { "Unknown artist" },
         artworkUrl = thumb,
         durationSec = durationSec,
         url = "https://www.youtube.com/watch?v=$videoId"
@@ -457,12 +457,12 @@ object MusicRepository {
     /** Plan B si YouTube no devuelve el Inicio: secciones armadas con búsquedas. */
     private suspend fun loadHomeBySearch(): List<HomeSection> = coroutineScope {
         val defs = listOf(
-            Triple("Éxitos del momento", "SELECCIÓN PARA TI" to SectionStyle.POSTER, "top hits 2026"),
-            Triple("Para empezar el día", "NUEVO" to SectionStyle.LIST, "canciones nuevas esta semana"),
+            Triple("Today's hits", "PICKED FOR YOU" to SectionStyle.POSTER, "top hits 2026"),
+            Triple("To start your day", "NEW" to SectionStyle.LIST, "new songs this week"),
             Triple("Reggaetón", null to SectionStyle.SQUARE, "reggaeton hits"),
-            Triple("Pop en español", null to SectionStyle.SQUARE, "pop en español éxitos"),
-            Triple("Relájate", "CHILL" to SectionStyle.SQUARE, "chill vibes songs"),
-            Triple("Rock clásico", null to SectionStyle.SQUARE, "classic rock hits")
+            Triple("Spanish pop", null to SectionStyle.SQUARE, "pop en español éxitos"),
+            Triple("Relax", "CHILL" to SectionStyle.SQUARE, "chill vibes songs"),
+            Triple("Classic rock", null to SectionStyle.SQUARE, "classic rock hits")
         )
         defs.map { (title, meta, query) ->
             async {
@@ -502,7 +502,7 @@ object MusicRepository {
                 .filter { it.format == MediaFormat.M4A }
                 .maxByOrNull { it.averageBitrate }
             ?: streams.maxByOrNull { it.averageBitrate }
-            ?: error("Sin streams de audio")
+            ?: error("No audio streams")
         AudioCache.checkFormat(context, track.id, best.itag)
         ResolvedAudio(best.content, best.itag, System.currentTimeMillis()).also { resolved[track.id] = it }
     }
@@ -527,7 +527,7 @@ object MusicRepository {
         val official: String = (if (id.isNotBlank()) runCatching { YtMusicApi.officialVideoId(id) }.getOrNull() else null)
             ?: id.takeIf { it.isNotBlank() && track.isVideo }
             ?: searchOfficialVideoId(track)
-            ?: error("Sin vídeo oficial")
+            ?: error("No official video")
 
         val info = StreamInfo.getInfo(service, "https://www.youtube.com/watch?v=$official")
         val maxHeight = if (DataSaver.enabled) 360 else 1080
@@ -554,13 +554,13 @@ object MusicRepository {
             val lightMuxed = info.videoStreams.filter { it.isUrl && !it.isVideoOnly && it.height <= minOf(maxHeight, 720) }.maxByOrNull { it.height }
                 ?: muxed
             if (lightMuxed != null) return@withContext ResolvedVideo(lightMuxed.content, audio?.content, lightMuxed.height, info.name, low)
-            error("Sin pistas de vídeo")
+            error("No video tracks")
         }
         when {
             videoOnly != null && audio != null && (muxed == null || videoOnly.height > muxed.height) ->
                 ResolvedVideo(videoOnly.content, audio.content, videoOnly.height, info.name)
             muxed != null -> ResolvedVideo(muxed.content, null, muxed.height, info.name)
-            else -> error("Sin pistas de vídeo")
+            else -> error("No video tracks")
         }
     }
 
@@ -597,7 +597,7 @@ object MusicRepository {
     private fun StreamInfoItem.toTrack() = Track(
         id = url,
         title = name,
-        artist = uploaderName?.removeSuffix(" - Topic") ?: "Artista desconocido",
+        artist = uploaderName?.removeSuffix(" - Topic") ?: "Unknown artist",
         artworkUrl = thumbnails.maxByOrNull { it.height }?.url,
         durationSec = duration,
         url = url

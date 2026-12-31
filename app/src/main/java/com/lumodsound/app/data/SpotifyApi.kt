@@ -224,7 +224,7 @@ object SpotifyApi {
             val json = try { JSONObject(r.text) } catch (e: Exception) { null } ?: continue
             val token = json.optString("accessToken").takeIf { it.isNotBlank() } ?: continue
             if (json.optBoolean("isAnonymous", false)) {
-                return TokenResult(null, 0, "La cookie sp_dc no vale (caducó o está mal copiada)")
+                return TokenResult(null, 0, "The sp_dc cookie is invalid (expired or copied wrong)")
             }
             json.optString("clientId").takeIf { it.isNotBlank() }?.let { clientId = it }
             val exp = json.optLong("accessTokenExpirationTimestampMs", System.currentTimeMillis() + 50 * 60_000L)
@@ -333,7 +333,7 @@ object SpotifyApi {
                 val json = try { JSONObject(r.text) } catch (e: Exception) { null } ?: continue
                 val token = json.optString("accessToken").takeIf { it.isNotBlank() } ?: continue
                 if (json.optBoolean("isAnonymous", false)) {
-                    return TokenResult(null, 0, "La cookie sp_dc no vale (caducó o está mal copiada)")
+                    return TokenResult(null, 0, "The sp_dc cookie is invalid (expired or copied wrong)")
                 }
                 json.optString("clientId").takeIf { it.isNotBlank() }?.let { clientId = it }
                 val exp = json.optLong("accessTokenExpirationTimestampMs", now + 50 * 60_000L)
@@ -1132,21 +1132,21 @@ class SpotifyService(context: Context) {
             SpotifyApi.lastNote = null
             val id = trackId(song)
             if (id == null) {
-                lastLyricsReason = SpotifyApi.lastNote ?: "No se encontró la canción en Spotify"
+                lastLyricsReason = SpotifyApi.lastNote ?: "Song not found on Spotify"
                 return@withContext null
             }
             val result = withToken { SpotifyApi.lyrics(it, id) }
             store.setLastResult(SpotifyApi.lastNote ?: "Letra: sin resultado")
             lastLyricsReason = when {
-                result == null -> SpotifyApi.lastNote ?: "No se pudo usar la sesión de Spotify"
-                result is LyricsState.NotFound -> "Sin letra en Spotify"
+                result == null -> SpotifyApi.lastNote ?: "Couldn't use the Spotify session"
+                result is LyricsState.NotFound -> "No lyrics on Spotify"
                 else -> null
             }
             result
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            lastLyricsReason = e.message?.takeIf { it.isNotBlank() } ?: "Error desconocido"
+            lastLyricsReason = e.message?.takeIf { it.isNotBlank() } ?: "Unknown error"
             null
         }
     }
@@ -1164,7 +1164,7 @@ class SpotifyService(context: Context) {
 
     /** Comprueba la sesión: pide token y lee el nombre de usuario (se guarda). Devuelve un resumen legible. */
     suspend fun verifySession(): String = withContext(Dispatchers.IO) {
-        val spDc = store.spDc() ?: return@withContext "No hay sesión de Spotify"
+        val spDc = store.spDc() ?: return@withContext "No Spotify session"
         val tr = SpotifyApi.fetchToken(spDc)
         val token = tr.token
         if (token == null) {
@@ -1177,7 +1177,7 @@ class SpotifyService(context: Context) {
             SpotifyApi.lastNote = null
             val name = SpotifyApi.fetchProfileName(token)
             store.setUserName(name)
-            if (name != null) "Sesión iniciada como $name"
+            if (name != null) "Signed in as $name"
             else "Token OK, pero no se pudo leer el usuario (${SpotifyApi.lastNote ?: "sin detalle"})"
         } catch (e: SpotifyAuthException) {
             store.setUserName(null)
@@ -1187,7 +1187,7 @@ class SpotifyService(context: Context) {
 
     /** Prueba de punta a punta con una canción conocida; devuelve un resumen paso a paso. */
     suspend fun diagnose(): String = withContext(Dispatchers.IO) {
-        val spDc = store.spDc() ?: return@withContext "No hay sesión de Spotify"
+        val spDc = store.spDc() ?: return@withContext "No Spotify session"
         val sb = StringBuilder()
         val tr = SpotifyApi.fetchToken(spDc)
         val token = tr.token

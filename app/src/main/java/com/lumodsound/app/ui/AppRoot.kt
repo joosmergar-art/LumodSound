@@ -104,10 +104,10 @@ import com.lumodsound.app.ui.theme.isAppDark
 import kotlinx.coroutines.launch
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    Home("Inicio", Icons.Rounded.Home),
-    New("Novedades", Icons.Rounded.GridView),
-    Library("Biblioteca", Icons.Rounded.LibraryMusic),
-    Search("Buscar", Icons.Rounded.Search)
+    Home("Home", Icons.Rounded.Home),
+    New("New", Icons.Rounded.GridView),
+    Library("Library", Icons.Rounded.LibraryMusic),
+    Search("Search", Icons.Rounded.Search)
 }
 
 @Composable
@@ -285,7 +285,7 @@ fun AppRoot(vm: MusicViewModel) {
                 Tab.New -> {
                     LaunchedEffect(Unit) { vm.loadNews() }
                     HomeScreen(
-                        title = "Novedades",
+                        title = "New",
                         sections = news.sections,
                         loading = news.sections.isEmpty() && !news.failed,
                         currentId = current?.id,
@@ -334,7 +334,7 @@ fun AppRoot(vm: MusicViewModel) {
                 )
                 else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "${tab.label}: próximamente",
+                        "${tab.label}: coming soon",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -616,7 +616,7 @@ fun AppRoot(vm: MusicViewModel) {
                 lyrics = lyrics,
                 onLoadLyrics = { vm.loadLyrics(it) },
                 onRetryLyrics = vm::retryLyrics,
-                // "Ver video" del reproductor grande: el vídeo oficial ocupa el lugar del canvas de Spotify
+                // "Watch video" del reproductor grande: el vídeo oficial ocupa el lugar del canvas de Spotify
                 canvasUrl = videoCanvas?.takeIf { it.trackId == track.id }?.video?.videoUrl ?: canvasUrl,
                 progress = { progress.value },
                 miniArt = miniArt,
@@ -657,7 +657,7 @@ fun AppRoot(vm: MusicViewModel) {
                 onSpDc = { spDc ->
                     spotifyLoginOpen = false
                     if (spotifyStore.saveSpDc(spDc)) {
-                        spotifyStore.setLastResult("Verificando la sesión…")
+                        spotifyStore.setLastResult("Checking session…")
                         scope.launch {
                             val result = SpotifyService.get(appContext).verifySession()
                             spotifyStore.setLastResult(result)

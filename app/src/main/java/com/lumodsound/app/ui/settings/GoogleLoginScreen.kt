@@ -75,12 +75,12 @@ fun GoogleLoginScreen(onCookie: (String) -> Unit, onClose: () -> Unit) {
             ) {
                 GlassCircleButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Cerrar",
+                    contentDescription = "Close",
                     size = 42.dp,
                     onClick = onClose
                 )
                 Text(
-                    "Iniciar sesión con Google",
+                    "Sign in with Google",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 14.dp)

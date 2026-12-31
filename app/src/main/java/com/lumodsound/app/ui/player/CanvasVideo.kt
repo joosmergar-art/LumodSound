@@ -48,7 +48,7 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * El canvas es el vídeo oficial de la canción (pedido con "Ver video" en el reproductor grande) en vez del Canvas de
+ * El canvas es el vídeo oficial de la canción (pedido con "Watch video" en el reproductor grande) en vez del Canvas de
  * Spotify: no se repite en bucle sino que va sincronizado con la posición de la música.
  */
 class OfficialCanvas(val lowUrl: String?, val positionMs: () -> Long)

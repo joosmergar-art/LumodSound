@@ -50,7 +50,7 @@ object Updater {
                 update = found
                 visible = true
             } else if (manual) {
-                val message = if (result.isFailure) "No se pudo comprobar" else "Ya tienes la última versión"
+                val message = if (result.isFailure) "Couldn't check" else "You already have the latest version"
                 Toast.makeText(app, message, Toast.LENGTH_SHORT).show()
             }
         }
@@ -126,21 +126,21 @@ object Updater {
                     } finally {
                         c.disconnect()
                     }
-                    check(file.length() == target.size) { "Descarga incompleta" }
+                    check(file.length() == target.size) { "Incomplete download" }
                     file
                 }
             }
             progress = null
             result.onSuccess { apk = it; install(app) }
-                .onFailure { Toast.makeText(app, "No se pudo descargar la actualización", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(app, "Couldn't download the update", Toast.LENGTH_SHORT).show() }
         }
     }
 
-    /** Si falta el permiso de instalar, abre su ajuste; al volver basta con tocar "Instalar". */
+    /** Si falta el permiso de instalar, abre su ajuste; al volver basta con tocar "Install". */
     fun install(context: Context) {
         val file = apk ?: return
         val intent = if (!context.packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(context, "Activa el permiso y vuelve para instalar", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Enable the permission and come back to install", Toast.LENGTH_LONG).show()
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
         } else {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

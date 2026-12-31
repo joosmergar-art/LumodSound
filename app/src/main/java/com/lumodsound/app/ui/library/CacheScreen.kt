@@ -105,10 +105,10 @@ fun CacheScreen(
             item(key = "header") {
                 Column(Modifier.fadeSlideIn().fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp)) {
                     Box(Modifier.size(44.dp).pressClickable(onBack), contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Atrás", tint = AccentRed)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AccentRed)
                     }
                     Text(
-                        "Caché",
+                        "Cache",
                         fontSize = 34.sp,
                         fontWeight = FontWeight.Bold,
                         color = ink,
@@ -116,7 +116,7 @@ fun CacheScreen(
                     )
                     if (list.isNotEmpty()) {
                         Text(
-                            "${list.size} canciones · ${bytesText(totalBytes)}",
+                            "${list.size} songs · ${bytesText(totalBytes)}",
                             fontSize = 14.sp,
                             color = gray,
                             modifier = Modifier.padding(start = 12.dp, bottom = 12.dp)
@@ -134,7 +134,7 @@ fun CacheScreen(
 
                 list.isEmpty() -> item(key = "empty") {
                     Text(
-                        "Todavía no hay canciones en la caché. Las que escuches aparecerán aquí.",
+                        "No cached songs yet. Songs you play will appear here.",
                         fontSize = 15.sp,
                         lineHeight = 20.sp,
                         color = gray,
@@ -213,7 +213,7 @@ private fun CacheLine(
             }
         }
         Box(Modifier.size(40.dp).pressClickable(onRemove), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Quitar de la caché", tint = gray, modifier = Modifier.size(22.dp))
+            Icon(Icons.Outlined.Delete, contentDescription = "Remove from cache", tint = gray, modifier = Modifier.size(22.dp))
         }
     }
 }

@@ -107,7 +107,7 @@ class DiscordPresence(private val context: Context) {
             runCatching { withTimeoutOrNull(4_000) { MusicRepository.albumOf(track)?.title } }.getOrNull().orEmpty()
         }
         val snap = Snapshot(
-            title = track.title.ifBlank { "Sin título" },
+            title = track.title.ifBlank { "Untitled" },
             artist = track.artist,
             album = album,
             url = track.url,
@@ -184,7 +184,7 @@ class DiscordPresence(private val context: Context) {
             activity.put("assets", assets)
         }
         if (withButton) {
-            activity.put("buttons", JSONArray().put("Escuchar en YouTube Music"))
+            activity.put("buttons", JSONArray().put("Listen on YouTube Music"))
             activity.put("metadata", JSONObject().put("button_urls", JSONArray().put(link)))
         }
 

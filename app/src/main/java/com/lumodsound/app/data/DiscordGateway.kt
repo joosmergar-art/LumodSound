@@ -109,7 +109,7 @@ class DiscordGateway(
                     ready = true
                     readySignal.complete(true)
                 }
-                OP_RECONNECT, OP_INVALID_SESSION -> webSocket.close(4000, "reinicio pedido por Discord")
+                OP_RECONNECT, OP_INVALID_SESSION -> webSocket.close(4000, "restart requested by Discord")
             }
         }
 
@@ -120,7 +120,7 @@ class DiscordGateway(
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = ended(code, reason)
 
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) =
-            ended(response?.code ?: 4000, t.message ?: "fallo de conexión")
+            ended(response?.code ?: 4000, t.message ?: "connection failed")
     }
 
     private companion object {

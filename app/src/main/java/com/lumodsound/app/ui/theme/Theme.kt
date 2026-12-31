@@ -88,9 +88,9 @@ val LumodTypography = Typography(
 
 /** Modo de apariencia que elige el usuario en Configuración. */
 enum class ThemeMode(val label: String) {
-    System("Sistema"),
-    Light("Claro"),
-    Dark("Oscuro")
+    System("System"),
+    Light("Light"),
+    Dark("Dark")
 }
 
 /** Modo elegido, guardado en preferencias. Es estado de Compose: al cambiarlo toda la app se recompone. */
@@ -112,7 +112,7 @@ object ThemeState {
     }
 }
 
-/** Si la app se está mostrando en oscuro (según el modo elegido o, en "Sistema", el del teléfono). */
+/** Si la app se está mostrando en oscuro (según el modo elegido o, en "System", el del teléfono). */
 @Composable
 fun isAppDark(): Boolean = when (ThemeState.mode) {
     ThemeMode.System -> isSystemInDarkTheme()

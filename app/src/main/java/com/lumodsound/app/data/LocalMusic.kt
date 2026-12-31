@@ -46,7 +46,7 @@ object LocalMusic {
                     val artist = c.getString(artistCol).orEmpty().takeUnless { it == "<unknown>" }.orEmpty()
                     out += Track(
                         id = "local:$id",
-                        title = c.getString(titleCol).orEmpty().ifBlank { "Sin título" },
+                        title = c.getString(titleCol).orEmpty().ifBlank { "Untitled" },
                         artist = artist,
                         // Carátula propia de cada canción (la incrustada en el archivo); Coil la abre como cualquier content://
                         artworkUrl = "content://media/external/audio/media/$id/albumart",

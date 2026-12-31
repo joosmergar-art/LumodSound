@@ -125,7 +125,7 @@ fun AlbumScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "No se pudo cargar este álbum.",
+                            "Couldn't load this album.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -133,7 +133,7 @@ fun AlbumScreen(
                         Button(
                             onClick = onRetry,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-                        ) { Text("Reintentar") }
+                        ) { Text("Retry") }
                     }
                 }
 
@@ -159,7 +159,7 @@ fun AlbumScreen(
                     item(key = "footer") {
                         val minutes = tracks.sumOf { it.durationSec } / 60
                         Text(
-                            "${tracks.size} canciones" + if (minutes > 0) " · $minutes min" else "",
+                            "${tracks.size} songs" + if (minutes > 0) " · $minutes min" else "",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
@@ -262,13 +262,13 @@ private fun Header(
                 ) {
                     GlassPillButton(
                         icon = Icons.Rounded.PlayArrow,
-                        label = "Reproducir",
+                        label = "Play",
                         onClick = { onPlay(tracks.first(), tracks) }
                     )
                     Spacer(Modifier.width(12.dp))
                     GlassCircleButton(
                         icon = Icons.Rounded.Shuffle,
-                        contentDescription = "Aleatorio",
+                        contentDescription = "Shuffle",
                         size = 48.dp,
                         onClick = {
                             val mixed = tracks.shuffled()
@@ -281,7 +281,7 @@ private fun Header(
 
         GlassCircleButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = "Atrás",
+            contentDescription = "Back",
             modifier = Modifier.statusBarsPadding().padding(12.dp),
             size = 42.dp,
             onClick = onBack

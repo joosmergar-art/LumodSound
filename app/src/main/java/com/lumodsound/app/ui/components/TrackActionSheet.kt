@@ -82,7 +82,7 @@ object TrackSheetState {
 
 /**
  * Menú contextual estilo "Action Sheet" de iOS: una tarjeta redondeada flotante con las acciones (cabecera con la
- * carátula arriba) y, separada, la pastilla "Cancelar". Sube desde abajo sobre un velo oscuro; tocar fuera o el
+ * carátula arriba) y, separada, la pastilla "Cancel". Sube desde abajo sobre un velo oscuro; tocar fuera o el
  * gesto de atrás la cierra. [track] en null = cerrada.
  */
 @Composable
@@ -157,27 +157,27 @@ fun TrackActionSheet(
                         }
                     }
                     SheetDivider()
-                    SheetRow(Icons.Outlined.PlayArrow, if (t.isCollection) "Abrir" else "Reproducir") { close(); onPrimary(t) }
+                    SheetRow(Icons.Outlined.PlayArrow, if (t.isCollection) "Open" else "Play") { close(); onPrimary(t) }
                     if (!t.isCollection) {
                         SheetDivider()
-                        SheetRow(Icons.Outlined.SkipNext, "Reproducir a continuación") { close(); actions.playNext(t) }
+                        SheetRow(Icons.Outlined.SkipNext, "Play next") { close(); actions.playNext(t) }
                         SheetDivider()
-                        SheetRow(Icons.Outlined.Add, "Agregar a la cola") { close(); actions.addToQueue(t) }
+                        SheetRow(Icons.Outlined.Add, "Add to queue") { close(); actions.addToQueue(t) }
                         if (!t.isLocal) {
                             SheetDivider()
-                            SheetRow(Icons.Outlined.Album, "Ir al álbum") { close(); actions.openAlbum(t) }
+                            SheetRow(Icons.Outlined.Album, "Go to album") { close(); actions.openAlbum(t) }
                         }
                     }
                     if (t.artist.isNotBlank() && !t.isLocal) {
                         SheetDivider()
-                        SheetRow(Icons.Outlined.PersonOutline, "Ir al artista") { close(); actions.openArtist(t.artist) }
+                        SheetRow(Icons.Outlined.PersonOutline, "Go to artist") { close(); actions.openArtist(t.artist) }
                     }
                     // Una canción del teléfono no tiene enlace que compartir
                     if (!t.isLocal) {
                         SheetDivider()
-                        SheetRow(Icons.Outlined.ContentCopy, "Copiar enlace") { close(); clipboard.setText(AnnotatedString(t.url)) }
+                        SheetRow(Icons.Outlined.ContentCopy, "Copy link") { close(); clipboard.setText(AnnotatedString(t.url)) }
                         SheetDivider()
-                        SheetRow(Icons.Outlined.Share, "Compartir") {
+                        SheetRow(Icons.Outlined.Share, "Share") {
                             close()
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -190,20 +190,20 @@ fun TrackActionSheet(
                         val downloads by Downloads.states.collectAsStateWithLifecycle()
                         SheetDivider()
                         when (downloads[t.id]) {
-                            Downloads.DONE -> SheetRow(Icons.Outlined.DownloadDone, "Quitar descarga") {
+                            Downloads.DONE -> SheetRow(Icons.Outlined.DownloadDone, "Remove download") {
                                 close(); Downloads.remove(context, t.id)
                             }
-                            Downloads.IN_PROGRESS -> SheetRow(Icons.Outlined.Downloading, "Cancelar descarga") {
+                            Downloads.IN_PROGRESS -> SheetRow(Icons.Outlined.Downloading, "Cancel download") {
                                 close(); Downloads.remove(context, t.id)
                             }
-                            else -> SheetRow(Icons.Outlined.Download, "Descargar") {
+                            else -> SheetRow(Icons.Outlined.Download, "Download") {
                                 close(); Downloads.download(context, t)
                             }
                         }
                     }
                     if (inLibrary) {
                         SheetDivider()
-                        SheetRow(Icons.Outlined.BookmarkRemove, "Quitar de la biblioteca", destructive = true) {
+                        SheetRow(Icons.Outlined.BookmarkRemove, "Remove from library", destructive = true) {
                             close(); actions.toggleLike(t)
                         }
                     }
@@ -219,7 +219,7 @@ fun TrackActionSheet(
                         .border(0.6.dp, extras.hairline, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Cancelar", color = ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text("Cancel", color = ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 }
             }
         }

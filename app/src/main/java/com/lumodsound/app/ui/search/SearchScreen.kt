@@ -103,9 +103,9 @@ import kotlin.math.abs
 private enum class SearchMode { Explore, Category, Results }
 
 /**
- * Pantalla Buscar: título grande que se pliega, campo de búsqueda redondeado con "Cancelar",
+ * Pantalla Buscar: título grande que se pliega, campo de búsqueda redondeado con "Cancel",
  * autocompletado en una hoja de cristal sobre el contenido desenfocado, y resultados con el mejor resultado,
- * canciones, artistas y álbumes que entran escalonados. Sin buscar, sigue "Explorar todo" con los estados de ánimo
+ * canciones, artistas y álbumes que entran escalonados. Sin buscar, sigue "Browse all" con los estados de ánimo
  * y géneros de YouTube Music (al tocar una tarjeta se abre la página de la categoría).
  */
 @Composable
@@ -161,7 +161,7 @@ fun SearchScreen(
             exit = shrinkVertically(tween(220)) + fadeOut(tween(140))
         ) {
             Text(
-                "Buscar",
+                "Search",
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fadeSlideIn().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
@@ -278,7 +278,7 @@ private fun SearchField(
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
                     Text(
-                        "Artistas, canciones, letras y más",
+                        "Artists, songs, lyrics and more",
                         fontSize = 17.sp,
                         color = ink.copy(alpha = 0.45f),
                         maxLines = 1,
@@ -306,7 +306,7 @@ private fun SearchField(
             ) {
                 Icon(
                     Icons.Rounded.Cancel,
-                    contentDescription = "Borrar texto",
+                    contentDescription = "Clear text",
                     tint = ink.copy(alpha = 0.45f),
                     modifier = Modifier
                         .size(32.dp)
@@ -318,14 +318,14 @@ private fun SearchField(
                 )
             }
         }
-        // "Cancelar" aparece desde la derecha y el campo se encoge para dejarle sitio
+        // "Cancel" aparece desde la derecha y el campo se encoge para dejarle sitio
         AnimatedVisibility(
             visible = searching,
             enter = fadeIn(tween(180)) + expandHorizontally(tween(240)),
             exit = fadeOut(tween(120)) + shrinkHorizontally(tween(200))
         ) {
             Text(
-                "Cancelar",
+                "Cancel",
                 fontSize = 17.sp,
                 color = AccentRed,
                 maxLines = 1,
@@ -365,7 +365,7 @@ private fun SuggestionsPanel(
                 if (search.recents.isEmpty()) {
                     item(key = "hint") {
                         Text(
-                            "Busca artistas, canciones, álbumes y más.",
+                            "Search for artists, songs, albums and more.",
                             color = ink.copy(alpha = 0.55f),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fadeSlideIn().fillMaxWidth().padding(40.dp)
@@ -377,9 +377,9 @@ private fun SuggestionsPanel(
                             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Recientes", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("Recent", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(
-                                "Borrar",
+                                "Clear",
                                 fontSize = 16.sp,
                                 color = AccentRed,
                                 modifier = Modifier.pressClickable(onClearRecents)
@@ -393,7 +393,7 @@ private fun SuggestionsPanel(
                             trailing = {
                                 Icon(
                                     Icons.Rounded.Cancel,
-                                    contentDescription = "Quitar",
+                                    contentDescription = "Remove",
                                     tint = ink.copy(alpha = 0.35f),
                                     modifier = Modifier
                                         .size(36.dp)
@@ -417,7 +417,7 @@ private fun SuggestionsPanel(
                             // Rellena el campo con la sugerencia sin buscar todavía, para seguir afinándola
                             Icon(
                                 Icons.Rounded.NorthWest,
-                                contentDescription = "Usar sugerencia",
+                                contentDescription = "Use suggestion",
                                 tint = ink.copy(alpha = 0.4f),
                                 modifier = Modifier
                                     .size(36.dp)
@@ -492,17 +492,17 @@ private fun Results(
         search.failed || page == null -> Center {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                 Text(
-                    "No se pudo buscar. Revisa tu conexión.",
+                    "Search failed. Check your connection.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onRetry) { Text("Reintentar") }
+                Button(onClick = onRetry) { Text("Retry") }
             }
         }
         page.isEmpty -> Center {
             Text(
-                "Sin resultados para «${search.submitted.orEmpty()}».",
+                "No results for “${search.submitted.orEmpty()}”.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fadeSlideIn().padding(32.dp)
@@ -526,7 +526,7 @@ private fun ResultsList(
         if (page.topTrack != null || page.topArtist != null) {
             item(key = "top") {
                 Column(Modifier.fadeSlideIn(0)) {
-                    SectionTitle("Mejor resultado")
+                    SectionTitle("Top result")
                     TopResult(
                         track = page.topTrack,
                         artist = page.topArtist,
@@ -539,7 +539,7 @@ private fun ResultsList(
             }
         }
         if (songs.isNotEmpty()) {
-            item(key = "songs-title") { SectionTitle("Canciones", Modifier.fadeSlideIn(80)) }
+            item(key = "songs-title") { SectionTitle("Songs", Modifier.fadeSlideIn(80)) }
             itemsIndexed(songs, key = { _, t -> "song-${t.id}" }) { i, t ->
                 SongResultRow(
                     track = t,
@@ -553,7 +553,7 @@ private fun ResultsList(
         if (page.artists.isNotEmpty()) {
             item(key = "artists") {
                 Column(Modifier.fadeSlideIn(160)) {
-                    SectionTitle("Artistas")
+                    SectionTitle("Artists")
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -581,7 +581,7 @@ private fun ResultsList(
         if (page.albums.isNotEmpty()) {
             item(key = "albums") {
                 Column(Modifier.fadeSlideIn(220)) {
-                    SectionTitle("Álbumes")
+                    SectionTitle("Albums")
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -648,9 +648,9 @@ private fun TopResult(track: Track?, artist: ArtistHit?, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
             val kind = when {
-                artist != null -> "Artista"
-                track?.isCollection == true -> "Álbum"
-                else -> "Canción"
+                artist != null -> "Artist"
+                track?.isCollection == true -> "Album"
+                else -> "Song"
             }
             val extra = track?.artist?.takeIf { it.isNotBlank() }
             Text(
@@ -740,12 +740,12 @@ private fun ExploreGrid(
         explore.failed -> Center {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                 Text(
-                    "No se pudieron cargar las categorías.",
+                    "Couldn't load categories.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = { onLoad(true) }) { Text("Reintentar") }
+                Button(onClick = { onLoad(true) }) { Text("Retry") }
             }
         }
 
@@ -758,7 +758,7 @@ private fun ExploreGrid(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    "Explorar todo",
+                    "Browse all",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -805,7 +805,7 @@ private fun CategoryPage(
             ) {
                 Icon(
                     Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Atrás",
+                    contentDescription = "Back",
                     modifier = Modifier.size(21.dp)
                 )
             }
@@ -824,12 +824,12 @@ private fun CategoryPage(
             explore.sectionsFailed -> Center {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                     Text(
-                        "No se pudo cargar esta categoría.",
+                        "Couldn't load this category.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = onRetry) { Text("Reintentar") }
+                    Button(onClick = onRetry) { Text("Retry") }
                 }
             }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom + 16.dp)) {

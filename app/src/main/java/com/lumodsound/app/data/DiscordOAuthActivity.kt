@@ -21,15 +21,15 @@ class DiscordOAuthActivity : Activity() {
             DiscordStore.get(app).takePending()
             toast(
                 when {
-                    uri == null -> "Discord no devolvió ninguna respuesta"
+                    uri == null -> "Discord didn't return a response"
                     error != null -> "Discord: $error" + (description?.let { " ($it)" } ?: "")
-                    else -> "Discord no devolvió el código: ${uri.toString().take(120)}"
+                    else -> "Discord didn't return the code: ${uri.toString().take(120)}"
                 }
             )
         } else {
             Thread {
                 val failure = DiscordAuth.complete(app, code, state)
-                toast(failure ?: "Discord conectado")
+                toast(failure ?: "Discord connected")
             }.start()
         }
         finish()

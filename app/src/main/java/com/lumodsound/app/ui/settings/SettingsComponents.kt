@@ -215,7 +215,7 @@ fun SettingsScaffold(
 
             GlassCircleButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Atrás",
+                contentDescription = "Back",
                 modifier = Modifier.statusBarsPadding().padding(12.dp),
                 size = 42.dp,
                 onClick = onBack
@@ -540,7 +540,7 @@ fun CacheSizeSegmented(selected: Int, modifier: Modifier = Modifier, onSelect: (
                 ) {
                     Text(
                         when (mode) {
-                            AudioCache.UNLIMITED -> "Ilimitado"
+                            AudioCache.UNLIMITED -> "Unlimited"
                             1024 -> "1 GB"
                             else -> "$mode MB"
                         },

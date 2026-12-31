@@ -73,7 +73,7 @@ fun HomeScreen(
     onPlay: (Track, List<Track>) -> Unit,
     onRetry: () -> Unit,
     contentPadding: PaddingValues,
-    title: String = "Inicio",
+    title: String = "Home",
     onProfile: () -> Unit = {}
 ) {
     LazyColumn(
@@ -118,7 +118,7 @@ private fun HomeHeader(title: String, onProfile: () -> Unit) {
         Box(Modifier.size(44.dp).pressClickable(onProfile), contentAlignment = Alignment.Center) {
             Icon(
                 Icons.Rounded.AccountCircle,
-                contentDescription = "Perfil y configuración",
+                contentDescription = "Profile and settings",
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                 modifier = Modifier.size(34.dp)
             )
@@ -261,7 +261,7 @@ private fun PlayBubble(playing: Boolean, modifier: Modifier = Modifier) {
         } else {
             Icon(
                 Icons.Rounded.PlayArrow,
-                contentDescription = "Reproducir",
+                contentDescription = "Play",
                 tint = Color.Black,
                 modifier = Modifier.size(26.dp)
             )
@@ -493,10 +493,10 @@ private fun EmptyState(onRetry: () -> Unit) {
             .padding(top = 120.dp, start = 32.dp, end = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("No se pudo cargar la música", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text("Couldn't load music", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Revisa tu conexión e inténtalo otra vez.",
+            "Check your connection and try again.",
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -504,6 +504,6 @@ private fun EmptyState(onRetry: () -> Unit) {
         Button(
             onClick = onRetry,
             colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-        ) { Text("Reintentar") }
+        ) { Text("Retry") }
     }
 }

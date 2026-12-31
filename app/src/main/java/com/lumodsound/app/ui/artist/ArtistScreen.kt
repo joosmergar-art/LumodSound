@@ -74,7 +74,7 @@ import java.util.Locale
 
 /**
  * Pantalla del artista: foto grande arriba con el nombre y los botones de cristal
- * (Reproducir / Aleatorio), canciones populares, álbumes, sencillos y EP, y "Acerca de" con la foto del artista
+ * (Reproducir / Aleatorio), canciones populares, álbumes, sencillos y EP, y "About" con la foto del artista
  * por detrás del texto (como en LumodSound). Los datos son los de la página real del artista en YouTube Music.
  */
 @Composable
@@ -126,7 +126,7 @@ fun ArtistScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "No se pudo cargar este artista.",
+                            "Couldn't load this artist.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -134,7 +134,7 @@ fun ArtistScreen(
                         Button(
                             onClick = onRetry,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-                        ) { Text("Reintentar") }
+                        ) { Text("Retry") }
                     }
                 }
 
@@ -147,7 +147,7 @@ fun ArtistScreen(
                 else -> {
                     if (page.popular.isNotEmpty()) {
                         item(key = "popular-title") {
-                            SectionTitle("Canciones populares", Modifier.fadeSlideIn(delayMs = 120))
+                            SectionTitle("Popular songs", Modifier.fadeSlideIn(delayMs = 120))
                         }
                         val shown = if (showAllSongs) page.popular else page.popular.take(5)
                         items(shown.size, key = { "p-" + shown[it].id }) { i ->
@@ -164,7 +164,7 @@ fun ArtistScreen(
                         if (page.popular.size > 5) {
                             item(key = "popular-more") {
                                 Text(
-                                    if (showAllSongs) "Ver menos" else "Ver más",
+                                    if (showAllSongs) "Show less" else "Show more",
                                     color = AccentRed,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Medium,
@@ -179,19 +179,19 @@ fun ArtistScreen(
 
                     if (page.albums.isNotEmpty()) {
                         item(key = "albums") {
-                            Shelf("Álbumes", page.albums, "Álbum", 160.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 260))
+                            Shelf("Albums", page.albums, "Album", 160.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 260))
                         }
                     }
                     if (page.singles.isNotEmpty()) {
                         item(key = "singles") {
-                            Shelf("Sencillos y EP", page.singles, "Sencillo", 140.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 340))
+                            Shelf("Singles and EPs", page.singles, "Single", 140.dp, onOpenAlbum, Modifier.fadeSlideIn(delayMs = 340))
                         }
                     }
 
                     if (page.videos.isNotEmpty()) {
                         item(key = "videos") {
                             Column(Modifier.fadeSlideIn(delayMs = 380)) {
-                                SectionTitle("Videos oficiales")
+                                SectionTitle("Official videos")
                                 VideoRow(page.videos, onWatchVideo, cardWidth = 250.dp)
                             }
                         }
@@ -260,7 +260,7 @@ private fun Hero(
 
         GlassCircleButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = "Atrás",
+            contentDescription = "Back",
             modifier = Modifier.statusBarsPadding().padding(12.dp).fadeSlideIn(delayMs = 0),
             size = 42.dp,
             onClick = onBack
@@ -297,13 +297,13 @@ private fun Hero(
                 ) {
                     GlassPillButton(
                         icon = Icons.Rounded.PlayArrow,
-                        label = "Reproducir",
+                        label = "Play",
                         onClick = { onPlay(popular.first(), popular) }
                     )
                     Spacer(Modifier.width(12.dp))
                     GlassCircleButton(
                         icon = Icons.Rounded.Shuffle,
-                        contentDescription = "Aleatorio",
+                        contentDescription = "Shuffle",
                         size = 48.dp,
                         onClick = {
                             val mixed = popular.shuffled()
@@ -439,14 +439,14 @@ private fun Shelf(
 }
 
 /**
- * "Acerca de": tarjeta redondeada con la foto del artista por detrás del texto (igual que en LumodSound).
+ * "About": tarjeta redondeada con la foto del artista por detrás del texto (igual que en LumodSound).
  * La foto se ve arriba y se oscurece hacia abajo para que el texto blanco se lea; al tocarla se despliega toda la descripción.
  */
 @Composable
 private fun About(description: String, image: String?, modifier: Modifier = Modifier) {
     var expanded by remember(description) { mutableStateOf(false) }
     Column(modifier) {
-        SectionTitle("Acerca de")
+        SectionTitle("About")
         Box(
             Modifier
                 .padding(horizontal = 20.dp)
@@ -496,9 +496,9 @@ private fun subscribersText(n: Long): String? {
     fun fmt(v: Double) = String.format(Locale.getDefault(), "%.1f", v).replace(Regex("[.,]0$"), "")
     return when {
         n < 0 -> null
-        n >= 1_000_000 -> "${fmt(n / 1_000_000.0)} M de suscriptores"
-        n >= 1_000 -> "${fmt(n / 1_000.0)} k de suscriptores"
-        else -> "$n suscriptores"
+        n >= 1_000_000 -> "${fmt(n / 1_000_000.0)}M subscribers"
+        n >= 1_000 -> "${fmt(n / 1_000.0)}K subscribers"
+        else -> "$n subscribers"
     }
 }
 

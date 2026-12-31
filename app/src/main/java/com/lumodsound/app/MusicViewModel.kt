@@ -58,7 +58,7 @@ data class NewsState(
     val failed: Boolean = false
 )
 
-/** Pantalla Buscar: rejilla "Explorar todo" con las categorías de YouTube Music y la página de la categoría abierta. */
+/** Pantalla Buscar: rejilla "Browse all" con las categorías de YouTube Music y la página de la categoría abierta. */
 data class ExploreState(
     val categories: List<YtMusicApi.ExploreCategory> = emptyList(),
     val loading: Boolean = false,
@@ -80,7 +80,7 @@ data class SearchState(
     /** El campo de búsqueda tiene el foco: se muestran recientes o sugerencias en vez de los resultados. */
     val focused: Boolean = false,
     val suggestions: List<String> = emptyList(),
-    /** Consulta que se envió (null = no hay resultados que mostrar, se ve "Explorar todo"). */
+    /** Consulta que se envió (null = no hay resultados que mostrar, se ve "Browse all"). */
     val submitted: String? = null,
     val loading: Boolean = false,
     val failed: Boolean = false,
@@ -277,7 +277,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     val videoCanvas: StateFlow<VideoCanvasState?> = _videoCanvas.asStateFlow()
     private var videoCanvasJob: Job? = null
 
-    /** "Ver video" / "Quitar video": pone el vídeo oficial de la canción como canvas (sin sonido, sincronizado con la música) o lo quita. */
+    /** "Watch video" / "Remove video": pone el vídeo oficial de la canción como canvas (sin sonido, sincronizado con la música) o lo quita. */
     // Opción: con el vídeo puesto, oír el audio del vídeo en vez del de la canción (el canvas de Spotify no cuenta)
     private val videoPrefs = app.getSharedPreferences("video", android.content.Context.MODE_PRIVATE)
     private val _videoAudio = MutableStateFlow(videoPrefs.getBoolean("video_audio", false))
@@ -313,7 +313,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         videoCanvasJob?.cancel()
         _videoCanvas.value = VideoCanvasState(track.id)
         applyVideoAudio()
-        android.widget.Toast.makeText(ctx, "Buscando el vídeo oficial…", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(ctx, "Looking for the official video…", android.widget.Toast.LENGTH_SHORT).show()
         videoCanvasJob = viewModelScope.launch {
             val video = try {
                 MusicRepository.resolveOfficialVideo(track, forCanvas = true)
@@ -325,7 +325,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             if (_videoCanvas.value?.trackId != track.id) return@launch
             if (video == null) {
                 _videoCanvas.value = null
-                android.widget.Toast.makeText(ctx, "No hay vídeo oficial para esta canción", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(ctx, "No official video for this song", android.widget.Toast.LENGTH_SHORT).show()
             } else {
                 _videoCanvas.value = VideoCanvasState(track.id, video)
                 applyVideoAudio()
@@ -397,7 +397,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** "Cancelar": vuelve a "Explorar todo". */
+    /** "Cancel": vuelve a "Browse all". */
     fun clearSearch() {
         suggestJob?.cancel()
         searchJob?.cancel()
@@ -497,7 +497,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 null
             }
-            if (album != null) openAlbum(album) else _error.value = "No se encontró el álbum de esta canción"
+            if (album != null) openAlbum(album) else _error.value = "Couldn't find this song's album"
         }
     }
 
@@ -526,7 +526,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         queue = queue.toMutableList().also { it.add(at, track) }
         unshuffled = unshuffled + track
         publishQueue()
-        _error.value = if (next) "Se reproducirá a continuación" else "Agregada a la cola"
+        _error.value = if (next) "Will play next" else "Added to queue"
     }
 
     fun closeArtist() {
@@ -765,7 +765,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                     loadJob = viewModelScope.launch { playOnline(cur) }
                     return
                 }
-                skipAfterError("No se pudo reproducir esta canción")
+                skipAfterError("Couldn't play this song")
             }
         })
 
@@ -873,7 +873,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             val songs = runCatching { MusicRepository.loadCollection(collection) }.getOrDefault(emptyList())
             if (songs.isEmpty()) {
                 _buffering.value = false
-                _error.value = "No se pudo abrir ${collection.title}"
+                _error.value = "Couldn't open ${collection.title}"
                 return@launch
             }
             setQueue(songs, 0)
@@ -1090,7 +1090,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             // 4) Último recurso: más canciones del mismo artista
             if (found.isEmpty()) {
                 val artist = seedList.firstOrNull()?.artist.orEmpty()
-                if (artist.isNotBlank() && artist != "Artista desconocido") {
+                if (artist.isNotBlank() && artist != "Unknown artist") {
                     val byArtist = try {
                         MusicRepository.searchSongs(artist)
                     } catch (e: CancellationException) {
@@ -1215,7 +1215,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it
-                skipAfterError("No se pudo cargar la canción")
+                skipAfterError("Couldn't load the song")
             }
     }
 

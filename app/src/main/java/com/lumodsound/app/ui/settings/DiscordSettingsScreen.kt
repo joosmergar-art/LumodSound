@@ -102,7 +102,7 @@ fun DiscordSettingsScreen(
 
     SettingsScaffold(
         title = "Discord",
-        subtitle = "Muestra lo que escuchas",
+        subtitle = "Show what you're listening to",
         coverUrl = coverUrl,
         onBack = onBack,
         bottomPadding = bottomPadding,
@@ -122,14 +122,14 @@ fun DiscordSettingsScreen(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Se usa el inicio de sesión oficial de Discord (OAuth2): la app nunca ve tu contraseña y el acceso se guarda cifrado en este teléfono.",
+                        "Uses Discord's official sign-in (OAuth2): the app never sees your password and access is stored encrypted on this phone.",
                         fontSize = 15.sp,
                         lineHeight = 20.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Ocultar",
+                        "Hide",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AccentRed,
@@ -143,7 +143,7 @@ fun DiscordSettingsScreen(
         }
 
         // Cuenta: nombre y foto salen de Discord
-        SettingsGroup(title = "Cuenta", delayMs = 60) {
+        SettingsGroup(title = "Account", delayMs = 60) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     DiscordAvatar(s, size = 56.dp)
@@ -167,7 +167,7 @@ fun DiscordSettingsScreen(
                             )
                             Spacer(Modifier.width(7.dp))
                             Text(
-                                if (s.connected) "Conectado" else "No conectado",
+                                if (s.connected) "Connected" else "Not connected",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -176,61 +176,61 @@ fun DiscordSettingsScreen(
                 }
                 Spacer(Modifier.height(16.dp))
                 if (s.connected) {
-                    LumodButton(text = "Desconectar", kind = ButtonKind.Destructive) {
+                    LumodButton(text = "Disconnect", kind = ButtonKind.Destructive) {
                         store.disconnect()
-                        android.widget.Toast.makeText(context, "Discord desconectado", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, "Discord disconnected", android.widget.Toast.LENGTH_SHORT).show()
                     }
                 } else {
-                    LumodButton(text = "Conectar con Discord") { DiscordAuth.start(context, s.appId) }
+                    LumodButton(text = "Connect to Discord") { DiscordAuth.start(context, s.appId) }
                 }
             }
         }
 
         // Vista previa de cómo se verá en Discord (cambia al tocar las opciones de abajo)
         SettingsGroup(
-            title = "Vista previa",
-            footer = "Así se verá tu perfil en Discord con lo que estás escuchando.",
+            title = "Preview",
+            footer = "This is how your Discord profile will look with what you're listening to.",
             delayMs = 100
         ) {
             Box(Modifier.padding(12.dp)) { DiscordPreview(s, track) }
         }
 
         SettingsGroup(
-            title = "Presencia",
-            footer = "El álbum es el texto que Discord muestra al pasar el cursor sobre la portada. Si lo ocultas, la portada va sin texto.",
+            title = "Presence",
+            footer = "The album is the text Discord shows when hovering over the cover. If you hide it, the cover has no text.",
             delayMs = 140
         ) {
-            SettingsToggleRow(Icons.Rounded.Visibility, DiscordBlurple, "Mostrar en Discord", s.enabled, s.connected, store::setEnabled)
+            SettingsToggleRow(Icons.Rounded.Visibility, DiscordBlurple, "Show on Discord", s.enabled, s.connected, store::setEnabled)
             GroupDivider()
-            SettingsToggleRow(Icons.Rounded.Timeline, Color(0xFF0A84FF), "Barra de progreso", s.showProgress, s.connected, store::setShowProgress)
+            SettingsToggleRow(Icons.Rounded.Timeline, Color(0xFF0A84FF), "Progress bar", s.showProgress, s.connected, store::setShowProgress)
             GroupDivider()
-            SettingsToggleRow(Icons.Rounded.TouchApp, Color(0xFFFF9F0A), "Botón “Escuchar”", s.showButton, s.connected, store::setShowButton)
+            SettingsToggleRow(Icons.Rounded.TouchApp, Color(0xFFFF9F0A), "“Listen” button", s.showButton, s.connected, store::setShowButton)
             GroupDivider()
-            SettingsToggleRow(Icons.Rounded.PauseCircle, Color(0xFF8E8E93), "Ocultar al pausar", s.hideWhenPaused, s.connected, store::setHideWhenPaused)
+            SettingsToggleRow(Icons.Rounded.PauseCircle, Color(0xFF8E8E93), "Hide when paused", s.hideWhenPaused, s.connected, store::setHideWhenPaused)
             GroupDivider()
-            SettingsToggleRow(Icons.Rounded.Album, AccentRed, "Mostrar álbum", s.showAlbum, s.connected, store::setShowAlbum)
+            SettingsToggleRow(Icons.Rounded.Album, AccentRed, "Show album", s.showAlbum, s.connected, store::setShowAlbum)
         }
 
-        SettingsGroup(title = "Título en Discord", delayMs = 180) {
-            ChoiceRow(Icons.Rounded.MusicNote, AccentRed, "Nombre de la canción", s.titleSource == "song", s.connected) { store.setTitleSource("song") }
+        SettingsGroup(title = "Title on Discord", delayMs = 180) {
+            ChoiceRow(Icons.Rounded.MusicNote, AccentRed, "Song name", s.titleSource == "song", s.connected) { store.setTitleSource("song") }
             GroupDivider()
-            ChoiceRow(Icons.Rounded.Person, Color(0xFF30B0C7), "Nombre del artista", s.titleSource == "artist", s.connected) { store.setTitleSource("artist") }
+            ChoiceRow(Icons.Rounded.Person, Color(0xFF30B0C7), "Artist name", s.titleSource == "artist", s.connected) { store.setTitleSource("artist") }
         }
 
-        SettingsGroup(title = "Texto de actividad", delayMs = 220) {
-            ChoiceRow(Icons.Rounded.Headphones, DiscordBlurple, "Escuchando", s.activityType == 2, s.connected) { store.setActivityType(2) }
+        SettingsGroup(title = "Activity text", delayMs = 220) {
+            ChoiceRow(Icons.Rounded.Headphones, DiscordBlurple, "Listening to", s.activityType == 2, s.connected) { store.setActivityType(2) }
             GroupDivider()
-            ChoiceRow(Icons.Rounded.Visibility, Color(0xFF0A84FF), "Viendo", s.activityType == 3, s.connected) { store.setActivityType(3) }
+            ChoiceRow(Icons.Rounded.Visibility, Color(0xFF0A84FF), "Watching", s.activityType == 3, s.connected) { store.setActivityType(3) }
             GroupDivider()
-            ChoiceRow(Icons.Rounded.SportsEsports, Color(0xFF34C759), "Jugando", s.activityType == 0, s.connected) { store.setActivityType(0) }
+            ChoiceRow(Icons.Rounded.SportsEsports, Color(0xFF34C759), "Playing", s.activityType == 0, s.connected) { store.setActivityType(0) }
         }
 
-        SettingsGroup(title = "Nombre tras el verbo", delayMs = 260) {
-            ChoiceRow(Icons.Rounded.Edit, Color(0xFF8E8E93), "Texto fijo", s.nameSource == "fixed", s.connected) { store.setNameSource("fixed") }
+        SettingsGroup(title = "Name after the verb", delayMs = 260) {
+            ChoiceRow(Icons.Rounded.Edit, Color(0xFF8E8E93), "Fixed text", s.nameSource == "fixed", s.connected) { store.setNameSource("fixed") }
             GroupDivider()
-            ChoiceRow(Icons.Rounded.MusicNote, AccentRed, "Nombre de la canción", s.nameSource == "song", s.connected) { store.setNameSource("song") }
+            ChoiceRow(Icons.Rounded.MusicNote, AccentRed, "Song name", s.nameSource == "song", s.connected) { store.setNameSource("song") }
             GroupDivider()
-            ChoiceRow(Icons.Rounded.Person, Color(0xFF30B0C7), "Nombre del artista", s.nameSource == "artist", s.connected) { store.setNameSource("artist") }
+            ChoiceRow(Icons.Rounded.Person, Color(0xFF30B0C7), "Artist name", s.nameSource == "artist", s.connected) { store.setNameSource("artist") }
             if (s.nameSource == "fixed") {
                 Box(
                     Modifier
@@ -242,7 +242,7 @@ fun DiscordSettingsScreen(
                         .alpha(if (s.connected) 1f else 0.4f)
                 ) {
                     if (s.activityName.isEmpty()) {
-                        Text("Texto (p. ej. LumodSound)", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
+                        Text("Text (e.g. LumodSound)", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
                     }
                     BasicTextField(
                         value = s.activityName,
@@ -257,12 +257,12 @@ fun DiscordSettingsScreen(
             }
         }
 
-        SettingsGroup(title = "Estado", delayMs = 300) {
-            StatusRow("En línea", StatusOnline, s.status == "online", s.connected) { store.setStatus("online") }
+        SettingsGroup(title = "Status", delayMs = 300) {
+            StatusRow("Online", StatusOnline, s.status == "online", s.connected) { store.setStatus("online") }
             GroupDivider()
-            StatusRow("Ausente", StatusIdle, s.status == "idle", s.connected) { store.setStatus("idle") }
+            StatusRow("Idle", StatusIdle, s.status == "idle", s.connected) { store.setStatus("idle") }
             GroupDivider()
-            StatusRow("No molestar", StatusDnd, s.status == "dnd", s.connected) { store.setStatus("dnd") }
+            StatusRow("Do not disturb", StatusDnd, s.status == "dnd", s.connected) { store.setStatus("dnd") }
         }
     }
 }
@@ -315,9 +315,9 @@ private fun DiscordPreview(s: DiscordSettings, track: Track?) {
         else -> s.activityName
     }.trim().ifBlank { "LumodSound" }
     val verb = when (s.activityType) {
-        3 -> "Viendo"
-        0 -> "Jugando a"
-        else -> "Escuchando"
+        3 -> "Watching"
+        0 -> "Playing"
+        else -> "Listening to"
     }
     val statusColor = when (s.status) {
         "idle" -> StatusIdle
@@ -349,7 +349,7 @@ private fun DiscordPreview(s: DiscordSettings, track: Track?) {
             }
             Spacer(Modifier.width(12.dp))
             Text(
-                if (s.connected) (s.username ?: "Discord") else "Tu nombre de Discord",
+                if (s.connected) (s.username ?: "Discord") else "Your Discord name",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = DcText,
@@ -435,7 +435,7 @@ private fun DiscordPreview(s: DiscordSettings, track: Track?) {
                         .padding(vertical = 9.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Escuchar en YouTube Music", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DcText)
+                    Text("Listen on YouTube Music", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DcText)
                 }
             }
         }

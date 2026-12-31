@@ -61,7 +61,7 @@ private const val LOGIN_USER_AGENT =
 @Composable
 fun SpotifyLoginScreen(onSpDc: (String) -> Unit, onClose: () -> Unit) {
     val currentOnSpDc by rememberUpdatedState(onSpDc)
-    var status by remember { mutableStateOf("Preparando el inicio de sesión…") }
+    var status by remember { mutableStateOf("Preparing sign-in…") }
     var active by remember { mutableStateOf<WebView?>(null) }
     BackHandler {
         val w = active
@@ -85,12 +85,12 @@ fun SpotifyLoginScreen(onSpDc: (String) -> Unit, onClose: () -> Unit) {
             ) {
                 GlassCircleButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Cerrar",
+                    contentDescription = "Close",
                     size = 42.dp,
                     onClick = onClose
                 )
                 Text(
-                    "Iniciar sesión en Spotify",
+                    "Sign in to Spotify",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 14.dp)
@@ -126,24 +126,24 @@ fun SpotifyLoginScreen(onSpDc: (String) -> Unit, onClose: () -> Unit) {
                             shouldOverride(view, url, ::capture)
 
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                            status = "Cargando ${hostOf(url)}…"
+                            status = "Loading ${hostOf(url)}…"
                             capture(url)
                         }
 
                         override fun onPageFinished(view: WebView, url: String?) {
-                            status = "Página cargada: ${hostOf(url)}"
+                            status = "Page loaded: ${hostOf(url)}"
                             capture(url)
                         }
 
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                             if (request.isForMainFrame) {
-                                status = "No se pudo cargar ${hostOf(request.url?.toString())}: ${error.description} (${error.errorCode})"
+                                status = "Couldn't load ${hostOf(request.url?.toString())}: ${error.description} (${error.errorCode})"
                             }
                         }
 
                         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
                             if (request.isForMainFrame) {
-                                status = "${hostOf(request.url?.toString())} respondió HTTP ${errorResponse.statusCode}"
+                                status = "${hostOf(request.url?.toString())} returned HTTP ${errorResponse.statusCode}"
                             }
                         }
                     }
@@ -216,7 +216,7 @@ fun SpotifyLoginScreen(onSpDc: (String) -> Unit, onClose: () -> Unit) {
                     active = main
                     // Sesión limpia: cookies, almacenamiento y caché viejos pueden dejar la página de acceso en blanco
                     resetSession(ctx, main) {
-                        status = "Abriendo accounts.spotify.com…"
+                        status = "Opening accounts.spotify.com…"
                         main.loadUrl(SPOTIFY_LOGIN_URL)
                     }
                     container

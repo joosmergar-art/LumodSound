@@ -166,7 +166,7 @@ fun LyricsPanel(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            Toast.makeText(context, "No se pudo traducir la letra", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Couldn't translate the lyrics", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -253,7 +253,7 @@ fun LyricsPanel(
                     IconButton(onClick = onPickLanguage) {
                         Icon(
                             Icons.Rounded.Translate,
-                            contentDescription = "Traducir letra",
+                            contentDescription = "Translate lyrics",
                             tint = if (translateTo != null) Color.White else Muted
                         )
                     }
@@ -267,7 +267,7 @@ fun LyricsPanel(
                     }) {
                         Icon(
                             if (selecting) Icons.Rounded.Close else Icons.Outlined.Share,
-                            contentDescription = if (selecting) "Cancelar selección" else "Compartir letra",
+                            contentDescription = if (selecting) "Cancel selection" else "Share lyrics",
                             tint = Color.White
                         )
                     }
@@ -289,8 +289,8 @@ fun LyricsPanel(
                     onToggle = toggleLine, onLongPress = startSelectionAt, translation = translation
                 )
                 LyricsState.Instrumental -> CenterMessage("Instrumental ♪", null)
-                LyricsState.NotFound -> CenterMessage("No hay letra para esta canción", null)
-                LyricsState.Error -> CenterMessage("No se pudo cargar la letra", onRetry)
+                LyricsState.NotFound -> CenterMessage("No lyrics for this song", null)
+                LyricsState.Error -> CenterMessage("Couldn't load the lyrics", onRetry)
             }
         }
 
@@ -301,8 +301,8 @@ fun LyricsPanel(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 val pill = when {
-                    showLimitHint -> "Máximo $MaxShareLines líneas"
-                    selected.isEmpty() -> "Toca hasta $MaxShareLines líneas de la letra"
+                    showLimitHint -> "Maximum $MaxShareLines lines"
+                    selected.isEmpty() -> "Tap up to $MaxShareLines lyric lines"
                     else -> null
                 }
                 if (pill != null) {
@@ -332,7 +332,7 @@ fun LyricsPanel(
                     ),
                     contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)
                 ) {
-                    Text("Continuar (${selected.size}/$MaxShareLines)", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Continue (${selected.size}/$MaxShareLines)", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -418,7 +418,7 @@ private fun CenterMessage(text: String, onRetry: (() -> Unit)?) {
                     containerColor = Color.White.copy(alpha = 0.2f),
                     contentColor = Color.White
                 )
-            ) { Text("Reintentar") }
+            ) { Text("Retry") }
         }
     }
 }
@@ -894,7 +894,7 @@ private fun PlainLyrics(
     ) {
         item {
             Text(
-                "Letra sin sincronizar",
+                "Unsynced lyrics",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Muted,

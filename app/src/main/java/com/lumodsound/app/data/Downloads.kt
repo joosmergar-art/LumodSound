@@ -186,7 +186,7 @@ object Downloads {
             .mapNotNull { get(context, it) }
     }
 
-    // Datos de cada canción descargada, aparte de los de la caché para que "Borrar cachés" no los toque
+    // Datos de cada canción descargada, aparte de los de la caché para que "Clear caches" no los toque
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences("downloaded_tracks", Context.MODE_PRIVATE)
 

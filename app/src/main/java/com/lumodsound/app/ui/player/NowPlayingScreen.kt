@@ -536,7 +536,7 @@ fun NowPlayingScreen(
                 )
             }
 
-            // Cola de reproducción ("Continuar reproduciendo")
+            // Cola de reproducción ("Continue playing")
             AnimatedVisibility(
                 visible = showQueue,
                 enter = fadeIn(tween(260, delayMillis = 120)),
@@ -661,12 +661,12 @@ fun NowPlayingScreen(
                             }
                             PressableIcon(
                                 onClick = onLike,
-                                label = if (liked) "Quitar de favoritos" else "Añadir a favoritos",
+                                label = if (liked) "Remove from favorites" else "Add to favorites",
                                 modifier = Modifier.size(40.dp)
                             ) {
                                 Icon(
                                     if (liked) Icons.Filled.Star else Icons.Filled.StarBorder,
-                                    contentDescription = if (liked) "Quitar de favoritos" else "Añadir a favoritos",
+                                    contentDescription = if (liked) "Remove from favorites" else "Add to favorites",
                                     tint = Color.White.copy(alpha = 0.90f),
                                     modifier = Modifier.size(25.dp)
                                 )
@@ -704,7 +704,7 @@ fun NowPlayingScreen(
                                         ) {
                                             Icon(
                                                 Icons.Filled.MoreHoriz,
-                                                contentDescription = "Más opciones",
+                                                contentDescription = "More options",
                                                 tint = Color.White,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -750,10 +750,10 @@ fun NowPlayingScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PressableIcon(onClick = onPrevious, label = "Anterior", modifier = Modifier.size(64.dp)) {
+                    PressableIcon(onClick = onPrevious, label = "Previous", modifier = Modifier.size(64.dp)) {
                         Icon(
                             Icons.Filled.FastRewind,
-                            contentDescription = "Anterior",
+                            contentDescription = "Previous",
                             tint = Color.White,
                             modifier = Modifier.size(42.dp)
                         )
@@ -761,7 +761,7 @@ fun NowPlayingScreen(
                     PressableIcon(
                         onClick = onToggle,
                         enabled = !buffering,
-                        label = if (isPlaying) "Pausar" else "Reproducir",
+                        label = if (isPlaying) "Pause" else "Play",
                         modifier = Modifier.size(78.dp)
                     ) {
                         if (buffering) {
@@ -769,16 +769,16 @@ fun NowPlayingScreen(
                         } else {
                             Icon(
                                 if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                contentDescription = if (isPlaying) "Pausar" else "Reproducir",
+                                contentDescription = if (isPlaying) "Pause" else "Play",
                                 tint = Color.White,
                                 modifier = Modifier.size(56.dp)
                             )
                         }
                     }
-                    PressableIcon(onClick = onNext, label = "Siguiente", modifier = Modifier.size(64.dp)) {
+                    PressableIcon(onClick = onNext, label = "Next", modifier = Modifier.size(64.dp)) {
                         Icon(
                             Icons.Filled.FastForward,
-                            contentDescription = "Siguiente",
+                            contentDescription = "Next",
                             tint = Color.White,
                             modifier = Modifier.size(42.dp)
                         )
@@ -802,7 +802,7 @@ fun NowPlayingScreen(
                 ) {
                     GlassToggleButton(
                         selected = showLyrics,
-                        label = "Letra",
+                        label = "Lyrics",
                         icon = QuoteBubble,
                         onClick = {
                             showLyrics = !showLyrics
@@ -811,13 +811,13 @@ fun NowPlayingScreen(
                     )
                     GlassToggleButton(
                         selected = false,
-                        label = "Conectar a una TV",
+                        label = "Connect to a TV",
                         icon = TvCastIcon,
                         onClick = { openCastSettings(context) }
                     )
                     GlassToggleButton(
                         selected = showQueue,
-                        label = "Cola",
+                        label = "Queue",
                         icon = QueueIcon,
                         onClick = {
                             showQueue = !showQueue
@@ -903,7 +903,7 @@ fun NowPlayingScreen(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClickLabel = "Cerrar",
+                    onClickLabel = "Close",
                     role = Role.Button,
                     onClick = onClose
                 ),
@@ -1032,7 +1032,7 @@ private fun FlyingCover(
     coverHeightPx: Float,
     statusTopPx: Int,
     shadowColor: Color,
-    /** El vídeo ya pinta: el marco crece y su borde de abajo se difumina con el fondo, también sin "Portada completa". */
+    /** El vídeo ya pinta: el marco crece y su borde de abajo se difumina con el fondo, también sin "Full cover". */
     canvasActive: Boolean,
     fullCover: Boolean,
     widthPx: Float,

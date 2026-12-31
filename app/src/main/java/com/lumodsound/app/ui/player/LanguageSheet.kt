@@ -25,11 +25,11 @@ import com.lumodsound.app.ui.components.GlassSheet
 internal fun LanguageSheet(visible: Boolean, selected: String?, onSelect: (String?) -> Unit, onDismiss: () -> Unit) {
     GlassSheet(visible = visible, onDismiss = onDismiss) {
         val color = MaterialTheme.colorScheme.onSurface
-        Text("Traducir letra", color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+        Text("Translate lyrics", color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 14.dp))
-        Text("Traducido por Google", color = color.copy(alpha = 0.6f), fontSize = 12.sp,
+        Text("Translated by Google", color = color.copy(alpha = 0.6f), fontSize = 12.sp,
             modifier = Modifier.padding(bottom = 8.dp))
-        val options = listOf<Pair<String?, String>>(null to "Sin traducción") + LyricsTranslator.languages
+        val options = listOf<Pair<String?, String>>(null to "No translation") + LyricsTranslator.languages
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
             items(options) { (code, name) ->
                 Row(
@@ -37,7 +37,7 @@ internal fun LanguageSheet(visible: Boolean, selected: String?, onSelect: (Strin
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(name, color = color, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    if (code == selected) Icon(Icons.Rounded.Check, contentDescription = "Seleccionado", tint = color)
+                    if (code == selected) Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = color)
                 }
             }
         }

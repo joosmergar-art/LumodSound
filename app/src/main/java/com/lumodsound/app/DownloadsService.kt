@@ -21,7 +21,7 @@ class DownloadsService : DownloadService(NOTIFICATION_ID, 1000L, CHANNEL_ID, R.s
 
     override fun getForegroundNotification(downloads: MutableList<Download>, notMetRequirements: Int): Notification {
         val message = if (downloads.size == 1) Util.fromUtf8Bytes(downloads[0].request.data)
-        else "${downloads.size} canciones"
+        else "${downloads.size} songs"
         return DownloadNotificationHelper(this, CHANNEL_ID).buildProgressNotification(
             this, android.R.drawable.stat_sys_download, null, message, downloads, notMetRequirements
         )

@@ -149,7 +149,7 @@ fun QueuePanel(
             ) {
                 Icon(
                     if (liked) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    contentDescription = if (liked) "Quitar de favoritos" else "Añadir a favoritos",
+                    contentDescription = if (liked) "Remove from favorites" else "Add to favorites",
                     tint = Color.White.copy(alpha = 0.90f),
                     modifier = Modifier.size(24.dp)
                 )
@@ -164,7 +164,7 @@ fun QueuePanel(
             ) {
                 Icon(
                     Icons.Filled.MoreHoriz,
-                    contentDescription = "Más opciones",
+                    contentDescription = "More options",
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)
                 )
@@ -179,7 +179,7 @@ fun QueuePanel(
             ModePill(
                 active = shuffle,
                 icon = Icons.Filled.Shuffle,
-                description = if (shuffle) "Aleatorio activado" else "Aleatorio desactivado",
+                description = if (shuffle) "Shuffle on" else "Shuffle off",
                 onClick = onShuffle,
                 modifier = Modifier.weight(1f)
             )
@@ -187,9 +187,9 @@ fun QueuePanel(
                 active = repeat != RepeatMode.OFF,
                 icon = if (repeat == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
                 description = when (repeat) {
-                    RepeatMode.OFF -> "Repetir desactivado"
-                    RepeatMode.ALL -> "Repetir toda la cola"
-                    RepeatMode.ONE -> "Repetir esta canción"
+                    RepeatMode.OFF -> "Repeat off"
+                    RepeatMode.ALL -> "Repeat whole queue"
+                    RepeatMode.ONE -> "Repeat this song"
                 },
                 onClick = onRepeat,
                 modifier = Modifier.weight(1f)
@@ -197,18 +197,18 @@ fun QueuePanel(
             ModePill(
                 active = autoplay,
                 icon = Icons.Filled.AllInclusive,
-                description = if (autoplay) "Reproducción automática activada" else "Reproducción automática desactivada",
+                description = if (autoplay) "Autoplay on" else "Autoplay off",
                 onClick = onAutoplay,
                 modifier = Modifier.weight(1f)
             )
         }
 
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-            item(key = "hdr-up") { SectionTitle("Continuar reproduciendo", null) }
+            item(key = "hdr-up") { SectionTitle("Continue playing", null) }
             if (upcoming.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        "No hay más canciones en la cola",
+                        "No more songs in the queue",
                         color = Color.White.copy(alpha = 0.60f),
                         fontSize = 15.sp,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
@@ -249,9 +249,9 @@ fun QueuePanel(
             if (autoplay) {
                 item(key = "hdr-auto") {
                     SectionTitle(
-                        "Reproducción automática",
-                        if (suggestions.isEmpty()) "Buscando música parecida…"
-                        else "Seguirá con música parecida cuando termine la cola"
+                        "Autoplay",
+                        if (suggestions.isEmpty()) "Finding similar music…"
+                        else "Similar music will play when the queue ends"
                     )
                 }
                 itemsIndexed(suggestions, key = { _, item -> item.key }) { index, item ->
@@ -366,7 +366,7 @@ private fun QueueRow(
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Text(
-                    "Quitar",
+                    "Remove",
                     color = Color.White,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -449,7 +449,7 @@ private fun QueueRow(
                 ) {
                     Icon(
                         Icons.Filled.Menu,
-                        contentDescription = "Reordenar",
+                        contentDescription = "Reorder",
                         tint = Color.White.copy(alpha = 0.45f),
                         modifier = Modifier.size(22.dp)
                     )

@@ -11,7 +11,7 @@ import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/** Datos de una canción para la hoja "Información". Lo que no se encuentra queda en null. */
+/** Datos de una canción para la hoja "Info". Lo que no se encuentra queda en null. */
 data class SongInfo(
     val title: String,
     val artist: String,
@@ -26,7 +26,7 @@ data class SongInfo(
     val credits: List<Pair<String, String>> = emptyList(),
     /** Descripción del vídeo en YouTube (como la fuente "YouTube" del Acerca de de Mochy). */
     val description: String? = null,
-    /** Texto "Acerca de" de la canción (Wikipedia) con la página de donde sale. */
+    /** Texto "About" de la canción (Wikipedia) con la página de donde sale. */
     val about: String? = null,
     val aboutUrl: String? = null
 )
@@ -94,7 +94,7 @@ object SongInfoRepository {
     }
 
     /**
-     * "Acerca de" la canción: el resumen de su artículo de Wikipedia (texto y enlace), como la fuente Wikipedia de
+     * "About" la canción: el resumen de su artículo de Wikipedia (texto y enlace), como la fuente Wikipedia de
      * Mochy. Solo se acepta un artículo cuyo título contiene el de la canción y cuyo texto nombra al artista.
      */
     private fun wikipedia(track: Track): Pair<String, String>? {

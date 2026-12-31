@@ -11,16 +11,16 @@ import kotlinx.coroutines.flow.update
  * en BitChord: LRC.red va arriba porque casi siempre trae la letra por palabras.
  */
 enum class LyricsSource(val label: String, val detail: String) {
-    LRC_RED("LRC.red", "Letra por palabras (TTML) por ISRC"),
-    LRCLIB("LRCLIB", "Letra sincronizada por líneas, base abierta"),
-    LASTWAVE("LastWave Lyrics", "Letra sincronizada por líneas o palabras"),
-    BINI_LYRICS("BiniLyrics", "Letra por palabras o líneas por ISRC"),
-    BETTER_LYRICS("BetterLyrics", "Letra por sílabas"),
-    SPOTIFY("Spotify", "Solo con la sesión de Spotify iniciada"),
-    UNISON("Unison", "Letras enviadas por la comunidad"),
-    KUGOU("KuGou", "Letra sincronizada por líneas"),
-    YOUTUBE_MUSIC("YouTube Music", "La letra que trae YouTube Music, sin tiempos"),
-    GENIUS("Genius", "Letra sin tiempos");
+    LRC_RED("LRC.red", "Word-by-word lyrics (TTML) by ISRC"),
+    LRCLIB("LRCLIB", "Line-synced lyrics, open database"),
+    LASTWAVE("LastWave Lyrics", "Line- or word-synced lyrics"),
+    BINI_LYRICS("BiniLyrics", "Word or line lyrics by ISRC"),
+    BETTER_LYRICS("BetterLyrics", "Syllable-synced lyrics"),
+    SPOTIFY("Spotify", "Only when signed in to Spotify"),
+    UNISON("Unison", "Community-submitted lyrics"),
+    KUGOU("KuGou", "Line-synced lyrics"),
+    YOUTUBE_MUSIC("YouTube Music", "YouTube Music's own lyrics, not synced"),
+    GENIUS("Genius", "Unsynced lyrics");
 
     companion object {
         /** Orden guardado + los proveedores nuevos que no estaban: cada uno entra justo tras el que lo precede por defecto. */

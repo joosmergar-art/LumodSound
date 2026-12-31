@@ -68,7 +68,7 @@ fun SpotifySettingsScreen(
 
     SettingsScaffold(
         title = "Spotify",
-        subtitle = "Letras sincronizadas y Canvas",
+        subtitle = "Synced lyrics and Canvas",
         coverUrl = coverUrl,
         onBack = onBack,
         bottomPadding = bottomPadding,
@@ -87,7 +87,7 @@ fun SpotifySettingsScreen(
                 Icon(Icons.Rounded.Info, contentDescription = null, tint = AccentRed, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "Inicia sesión en Spotify para ver sus letras sincronizadas y el video Canvas de cada canción en el reproductor. Tu contraseña nunca la ve la app.",
+                    "Sign in to Spotify to see its synced lyrics and each song's Canvas video in the player. The app never sees your password.",
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
@@ -96,7 +96,7 @@ fun SpotifySettingsScreen(
         }
 
         // Cuenta
-        SettingsGroup(title = "Cuenta", delayMs = 60) {
+        SettingsGroup(title = "Account", delayMs = 60) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -119,9 +119,9 @@ fun SpotifySettingsScreen(
                         Spacer(Modifier.height(2.dp))
                         Text(
                             when {
-                                !s.connected -> "No conectado"
-                                s.userName != null -> "Sesión iniciada como ${s.userName}"
-                                else -> "Sesión sin verificar"
+                                !s.connected -> "Not connected"
+                                s.userName != null -> "Signed in as ${s.userName}"
+                                else -> "Session not verified"
                             },
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -132,11 +132,11 @@ fun SpotifySettingsScreen(
                 if (s.connected) {
                     if (s.userName == null) {
                         LumodButton(
-                            text = if (testing) "Verificando…" else "Verificar sesión",
+                            text = if (testing) "Checking…" else "Check session",
                             enabled = !testing
                         ) {
                             testing = true
-                            store.setLastResult("Verificando la sesión…")
+                            store.setLastResult("Checking session…")
                             scope.launch {
                                 val result = service.verifySession()
                                 store.setLastResult(result)
@@ -145,12 +145,12 @@ fun SpotifySettingsScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                     }
-                    LumodButton(text = "Desconectar", kind = ButtonKind.Destructive) {
+                    LumodButton(text = "Disconnect", kind = ButtonKind.Destructive) {
                         store.disconnect()
-                        Toast.makeText(context, "Spotify desconectado", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Spotify disconnected", Toast.LENGTH_SHORT).show()
                     }
                 } else {
-                    LumodButton(text = "Iniciar sesión en Spotify", onClick = onLogin)
+                    LumodButton(text = "Sign in to Spotify", onClick = onLogin)
                 }
             }
         }
@@ -159,8 +159,8 @@ fun SpotifySettingsScreen(
         if (!s.connected) {
             var pasted by rememberSaveable { mutableStateOf("") }
             SettingsGroup(
-                title = "O pega la cookie sp_dc",
-                footer = "Si iniciar sesión no funciona, copia el valor de la cookie sp_dc de open.spotify.com desde un navegador y pégalo aquí.",
+                title = "Or paste the sp_dc cookie",
+                footer = "If signing in doesn't work, copy the sp_dc cookie value from open.spotify.com in a browser and paste it here.",
                 delayMs = 120
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -185,20 +185,20 @@ fun SpotifySettingsScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     LumodButton(
-                        text = "Guardar",
+                        text = "Save",
                         kind = ButtonKind.Tinted,
                         enabled = pasted.isNotBlank()
                     ) {
                         if (store.saveSpDc(pasted)) {
                             pasted = ""
-                            store.setLastResult("Verificando la sesión…")
+                            store.setLastResult("Checking session…")
                             scope.launch {
                                 val result = service.verifySession()
                                 store.setLastResult(result)
                                 Toast.makeText(context, result, Toast.LENGTH_LONG).show()
                             }
                         } else {
-                            Toast.makeText(context, "No se pudo guardar la cookie", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Couldn't save the cookie", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -206,11 +206,11 @@ fun SpotifySettingsScreen(
         }
 
         // Funciones
-        SettingsGroup(title = "Funciones", delayMs = 180) {
+        SettingsGroup(title = "Features", delayMs = 180) {
             SettingsToggleRow(
                 icon = Icons.Rounded.FormatQuote,
                 tint = AccentRed,
-                title = "Letras sincronizadas",
+                title = "Synced lyrics",
                 checked = s.lyrics,
                 enabled = s.connected,
                 onChange = store::setLyrics
@@ -219,7 +219,7 @@ fun SpotifySettingsScreen(
             SettingsToggleRow(
                 icon = Icons.Rounded.Videocam,
                 tint = Color(0xFFBF5AF2),
-                title = "Canvas en el reproductor",
+                title = "Canvas in player",
                 checked = s.canvas,
                 enabled = s.connected,
                 onChange = store::setCanvas
@@ -227,24 +227,24 @@ fun SpotifySettingsScreen(
         }
 
         if (s.connected) {
-            SettingsGroup(title = "Estado", delayMs = 240) {
+            SettingsGroup(title = "Status", delayMs = 240) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Último resultado", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Last result", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        s.lastResult ?: "Aún nada: se prueba al reproducir o con “Probar conexión”.",
+                        s.lastResult ?: "Nothing yet: it's tested on playback or with “Test connection”.",
                         fontSize = 15.sp,
                         lineHeight = 20.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
                     )
                     Spacer(Modifier.height(14.dp))
                     LumodButton(
-                        text = if (testing) "Probando…" else "Probar conexión",
+                        text = if (testing) "Testing…" else "Test connection",
                         kind = ButtonKind.Tinted,
                         enabled = !testing
                     ) {
                         testing = true
-                        store.setLastResult("Probando…")
+                        store.setLastResult("Testing…")
                         scope.launch {
                             val result = service.diagnose()
                             store.setLastResult(result)

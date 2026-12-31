@@ -130,7 +130,7 @@ fun MiniPlayer(
                     ) { playing ->
                         Icon(
                             if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (playing) "Pausar" else "Reproducir",
+                            contentDescription = if (playing) "Pause" else "Play",
                             tint = ink,
                             modifier = Modifier.size(28.dp)
                         )
@@ -151,7 +151,7 @@ fun MiniPlayer(
                 ) {
                     Icon(
                         Icons.Rounded.FastForward,
-                        contentDescription = "Siguiente",
+                        contentDescription = "Next",
                         tint = ink,
                         modifier = Modifier.size(26.dp)
                     )

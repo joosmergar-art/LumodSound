@@ -130,7 +130,7 @@ internal fun cleanArtist(artist: String): String =
         .replace(Regex("""(?i)vevo$"""), "")
         .trim()
 
-/** Limpia títulos tipo "Artista - Canción (Official Video) [HD]" -> "Canción". */
+/** Limpia títulos tipo "Artista - Canción (Official Video) [HD]" -> "Song". */
 internal fun cleanTitle(title: String, artist: String): String {
     var t = title
         .replace(Regex("""\s*[\(\[][^)\]]*[\)\]]"""), " ")

@@ -49,7 +49,7 @@ object CachedTracks {
     /** Canción guardada en la caché antes de que se anotaran sus datos: se puede reproducir, pero sin título. */
     fun placeholder(id: String): Track = Track(
         id = id,
-        title = "Sin título",
+        title = "Untitled",
         artist = "",
         artworkUrl = null,
         durationSec = 0,

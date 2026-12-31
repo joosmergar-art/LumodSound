@@ -227,7 +227,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "No se pudo cargar el vídeo oficial de esta canción.",
+                    "Couldn't load this song's official video.",
                     color = Color.White.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center
                 )
@@ -239,12 +239,12 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                             attempt++
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = Color.White)
-                    ) { Text("Reintentar") }
+                    ) { Text("Retry") }
                     Spacer(Modifier.width(10.dp))
                     Button(
                         onClick = { closing = true },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.16f), contentColor = Color.White)
-                    ) { Text("Cerrar") }
+                    ) { Text("Close") }
                 }
             }
             load is VideoLoad.Loading || buffering -> CircularProgressIndicator(
@@ -276,7 +276,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                     Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, "Cerrar") { closing = true }
+                    RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, "Close") { closing = true }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -316,7 +316,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                     ) {
                         Icon(
                             if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "Pausar" else "Reproducir",
+                            contentDescription = if (isPlaying) "Pause" else "Play",
                             tint = Color.White,
                             modifier = Modifier.size(40.dp)
                         )
@@ -348,7 +348,7 @@ fun VideoPlayerScreen(track: Track, onClose: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Icon(
                             if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                            contentDescription = "Pantalla completa",
+                            contentDescription = "Full screen",
                             tint = Color.White,
                             modifier = Modifier
                                 .size(36.dp)
