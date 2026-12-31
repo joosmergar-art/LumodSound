@@ -39,7 +39,7 @@ compose.desktop {
     application {
         mainClass = "com.lumodsound.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Exe)
             packageName = "LumodSound"
             packageVersion = "1.0.0"
             description = "LumodSound for Windows (beta)"

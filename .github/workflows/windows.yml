@@ -1,6 +1,6 @@
 name: Build Windows (beta)
 
-# Download: Actions -> (the run) -> Artifacts -> LumodSound-Windows
+# Download: Releases -> Windows beta (pre-release)
 on:
   push:
     branches: [main]
@@ -13,6 +13,9 @@ on:
 concurrency:
   group: windows-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -49,7 +52,7 @@ jobs:
 
       - name: Package
         working-directory: desktop
-        run: gradle createDistributable packageMsi --stacktrace
+        run: gradle createDistributable packageExe --stacktrace
 
       - name: Self-test of the packaged app
         shell: pwsh
@@ -78,15 +81,21 @@ jobs:
           Stop-Process -Name LumodSound -Force -ErrorAction SilentlyContinue
           if ($title -notlike "LumodSound*") { exit 1 }
 
-      - name: Portable zip
+      # Pre-release, never "latest": the Android updater reads the latest release and expects an APK there
+      - name: Publish the installer
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
-        run: Compress-Archive desktop\build\compose\binaries\main\app\LumodSound LumodSound-Windows-portable.zip
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LumodSound-Windows-beta-${{ github.run_number }}
-          path: |
-            desktop/build/compose/binaries/main/msi/*.msi
-            LumodSound-Windows-portable.zip
-          if-no-files-found: error
-          retention-days: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "windows-v1.0.0-beta"
+          $exe = (Get-ChildItem desktop\build\compose\binaries\main\exe\*.exe | Select-Object -First 1).FullName
+          Copy-Item $exe LumodSound-Windows-beta.exe
+          $notes = "First Windows beta: search, playback, queue, synced lyrics, Spanish and English. The installer is not signed, so Windows may warn you: choose More info, then Run anyway."
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag LumodSound-Windows-beta.exe --clobber
+          } else {
+            gh release create $tag LumodSound-Windows-beta.exe --target $env:GITHUB_SHA --prerelease --latest=false --title "LumodSound for Windows 1.0.0 (beta)" --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
