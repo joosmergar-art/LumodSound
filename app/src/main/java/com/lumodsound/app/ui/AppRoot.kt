@@ -433,6 +433,8 @@ fun AppRoot(vm: MusicViewModel) {
                 SettingsScreen(
                     coverUrl = current?.artwork(800),
                     autoplay = autoplay,
+                    crossfadeSeconds = vm.crossfadeSeconds.collectAsStateWithLifecycle().value,
+                    onCrossfade = vm::cycleCrossfade,
                     onAutoplay = vm::toggleAutoplay,
                     onSpotify = { spotifyOpen = true },
                     onDiscord = { discordOpen = true },

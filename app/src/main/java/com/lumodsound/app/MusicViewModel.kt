@@ -675,6 +675,27 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
 
+    private val crossfader = Crossfader(app, player, viewModelScope, ::crossfadeCandidate) { advance(auto = true) }
+
+    private val _crossfadeSeconds = MutableStateFlow(app.getSharedPreferences("crossfade", android.content.Context.MODE_PRIVATE).getInt("seconds", 6))
+    val crossfadeSeconds: StateFlow<Int> = _crossfadeSeconds.asStateFlow()
+
+    /** Desactivado → 3 → 6 → 9 → 12 segundos. */
+    fun cycleCrossfade() {
+        val next = if (_crossfadeSeconds.value >= 12) 0 else _crossfadeSeconds.value + 3
+        _crossfadeSeconds.value = next
+        crossfader.seconds = next
+        if (next == 0) crossfader.cancel()
+    }
+
+    private fun crossfadeCandidate(): Track? {
+        val cur = _current.value ?: return null
+        val hasNext = index + 1 < queue.size ||
+            (_repeat.value == RepeatMode.ALL && queue.size > 1) ||
+            (_autoplay.value && _autoplayTracks.value.isNotEmpty())
+        return cur.takeIf { hasNext && _repeat.value != RepeatMode.ONE && videoAudioId != cur.id }
+    }
+
     // Sesión multimedia: notificación con portada y controles, pantalla de bloqueo y auriculares (la publica PlaybackService)
     private val session: MediaSession = MediaSession.Builder(
         app,
@@ -750,7 +771,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
         viewModelScope.launch {
             while (isActive) {
-                _positionMs.value = player.currentPosition
+                if (!PlaybackBridge.loading) _positionMs.value = player.currentPosition
                 delay(250)
             }
         }
@@ -1098,6 +1119,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun seekTo(ms: Long) {
+        crossfader.cancel()
         player.seekTo(ms)
         _positionMs.value = ms
     }
@@ -1130,6 +1152,9 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         loadJob?.cancel()
         prefetchJob?.cancel()
         setLoading(true)
+        crossfader.onLoad(startMs)
+        // La anterior se calla ya: antes seguía sonando mientras se buscaba la nueva y se oía repetido ese segundo
+        player.pause()
         // Portadas de esta canción y de las vecinas ya en caché: abrir el reproductor no deja la pantalla vacía
         val app = getApplication<Application>()
         prefetchArtwork(app, track)
@@ -1238,6 +1263,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         session.release()
         val app = getApplication<Application>()
         runCatching { app.stopService(Intent(app, PlaybackService::class.java)) }
+        crossfader.release()
         player.release()
     }
 }

@@ -80,6 +80,8 @@ import kotlinx.coroutines.withContext
 fun SettingsScreen(
     coverUrl: String?,
     autoplay: Boolean,
+    crossfadeSeconds: Int,
+    onCrossfade: () -> Unit,
     onAutoplay: () -> Unit,
     onSpotify: () -> Unit,
     onDiscord: () -> Unit,
@@ -194,6 +196,14 @@ fun SettingsScreen(
                 title = "Reproducción automática",
                 checked = autoplay,
                 onChange = { onAutoplay() }
+            )
+            GroupDivider()
+            SettingsRow(
+                icon = Icons.Rounded.MusicNote,
+                tint = Color(0xFF5E5CE6),
+                title = "Crossfade",
+                value = if (crossfadeSeconds == 0) "Desactivado" else "$crossfadeSeconds s",
+                onClick = onCrossfade
             )
         }
         SettingsFootnote("Al terminar la cola sigue sonando música parecida.")
