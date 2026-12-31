@@ -1,0 +1,85 @@
+name: Build Windows (beta)
+
+# Download: Actions -> (the run) -> Artifacts -> LumodSound-Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'app/src/main/java/com/lumodsound/app/data/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Bundle VLC
+        shell: pwsh
+        run: |
+          choco install vlc -y --no-progress
+          $vlc = "C:\Program Files\VideoLAN\VLC"
+          $out = "desktop\resources\windows\vlc"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item "$vlc\libvlc.dll", "$vlc\libvlccore.dll", "$vlc\COPYING.txt" $out
+          Copy-Item "$vlc\plugins" $out -Recurse
+
+      - name: Icon from the app logo
+        shell: pwsh
+        run: |
+          pip install pillow==11.0.0
+          New-Item -ItemType Directory -Force desktop\icons | Out-Null
+          python -c "from PIL import Image; im=Image.open('app/src/main/res/drawable-nodpi/ic_launcher_foreground.png').convert('RGBA'); im=im.crop(im.getbbox()); s=max(im.size); c=Image.new('RGBA',(s,s)); c.paste(im,((s-im.width)//2,(s-im.height)//2)); c.resize((256,256)).save('desktop/icons/lumodsound.ico',sizes=[(16,16),(32,32),(48,48),(256,256)])"
+
+      - name: Package
+        working-directory: desktop
+        run: gradle createDistributable packageMsi --stacktrace
+
+      - name: Self-test of the packaged app
+        shell: pwsh
+        run: |
+          $exe = "desktop\build\compose\binaries\main\app\LumodSound\LumodSound.exe"
+          $log = "$env:RUNNER_TEMP\selftest.log"
+          $p = Start-Process $exe -ArgumentList "--selftest", "`"$log`"" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "Self-test timed out" }
+          if (Test-Path $log) { Get-Content $log }
+          if (-not $p.HasExited -or $p.ExitCode -ne 0) { exit 1 }
+
+      - name: Check that the window opens
+        shell: pwsh
+        run: |
+          $p = Start-Process "desktop\build\compose\binaries\main\app\LumodSound\LumodSound.exe" -PassThru
+          Start-Sleep 15
+          $p.Refresh()
+          Write-Host "Running: $(-not $p.HasExited)  Window title: '$($p.MainWindowTitle)'"
+          if ($p.HasExited -or $p.MainWindowTitle -notlike "LumodSound*") { exit 1 }
+          Stop-Process -Id $p.Id -Force
+
+      - name: Portable zip
+        shell: pwsh
+        run: Compress-Archive desktop\build\compose\binaries\main\app\LumodSound LumodSound-Windows-portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LumodSound-Windows-beta-${{ github.run_number }}
+          path: |
+            desktop/build/compose/binaries/main/msi/*.msi
+            LumodSound-Windows-portable.zip
+          if-no-files-found: error
+          retention-days: 30
